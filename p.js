@@ -14,6 +14,8 @@ window.__snap=()=>{const title=(document.querySelector('#mrp-race-header .mrp-ra
 window.__pub=async d=>{await fetch(B+'/live/k.json',{method:'DELETE'});const r=await fetch(B+'/live.json',{method:'PUT',body:JSON.stringify({k:K,d})});await fetch(B+'/live/k.json',{method:'DELETE'});return r.status};
 clearInterval(window.__pubT);window.__pubN=0;window.__pubErr='';window.__pubLast=0;
 const tick=async()=>{try{const s=window.__snap();
+ const P=window.__prev;if(P&&(!s||s.id!==P.id)&&P.lap>=1&&!FIN[P.id]){FIN[P.id]={lap:P.lap,flag:'checkered',rows:P.rows};try{localStorage.setItem('__fin',JSON.stringify(FIN))}catch(e){}}
+ if(s)window.__prev=s;else if(P&&FIN[P.id])window.__prev=null;
  if(s&&s.status==='done'){FIN[s.id]={lap:s.lap,flag:'checkered',rows:s.rows};try{localStorage.setItem('__fin',JSON.stringify(FIN))}catch(e){}}
  const cur=s&&s.status!=='done'&&!FIN[s.id]?s:null;
  const sig=JSON.stringify([cur,Object.keys(FIN).length,s&&s.status==='done'?s.rows:0]);if(sig===last&&Date.now()-window.__pubLast<60000)return;last=sig;
