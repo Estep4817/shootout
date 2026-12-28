@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tulsa Shootout live points</title>
+<meta name="claude:search" content="A live points board for a week-long micro sprint race with six classes. Pick a class to see every heat, qualifier and main with what is on track now, and a live passing points list that shows who makes the qualifiers, who locks into the A main and which alphabet main everyone else goes to. Styled like a black, white and red timing sheet for a phone.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/latin-400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/latin-600.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/latin-700.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/latin-700.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/latin-800.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f4f6,#0b0c0f);--card:light-dark(#fff,#15171c);--ink:light-dark(#0f1115,#eef0f3);--mut:light-dark(#6b7280,#8b93a1);
+--line:light-dark(#e5e7eb,#252932);--soft:light-dark(#f7f8fa,#1b1e24);--red:#e10600;--redsoft:light-dark(#fdecec,#2a1111);
+--green:#16a34a;--amber:#f59e0b;--blue:light-dark(#1d4ed8,#7aa2ff);--bluesoft:light-dark(#eaf0ff,#17213a);
+--shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);--r:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;padding-bottom:96px;-webkit-font-smoothing:antialiased}
+.cond{font-family:"Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif;letter-spacing:.01em}
+h1,h2{margin:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* header */
+header{background:#0d0f13;color:#fff;padding:14px 0 16px;position:relative}
+header::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,var(--red) 0 60%,#fff 60% 62%,var(--red) 62%)}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}
+.brand h1{font-family:"Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:clamp(28px,7vw,40px);letter-spacing:.02em;text-transform:uppercase;line-height:1}
+.brand h1 span{color:var(--red)}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#9aa3b2}
+.stat{margin:8px 0 0;font-size:13px;color:#c9ced8;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stat small{color:#8b93a1}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(22,163,74,.6);animation:pl 2s infinite;flex:none}
+@keyframes pl{70%{box-shadow:0 0 0 8px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
+.brand{flex-wrap:nowrap}.brand h1{flex:none;white-space:nowrap}
+@media(max-width:480px){.brand h1{font-size:30px}}@media(max-width:420px){.brand h1{font-size:27px}}@media(max-width:370px){.brand h1{font-size:24px}}
+.pick{position:relative;flex:0 1 auto;min-width:0}
+.pick select{appearance:none;-webkit-appearance:none;max-width:100%;min-height:40px;width:100%;padding:6px 30px 6px 10px;border-radius:10px;border:1px solid #3a414d;background:#1b1f26;color:#fff;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;cursor:pointer;text-overflow:ellipsis}
+.pick select:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.pick.on select{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.pick.on::before{content:"";position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--red);border:2px solid #0d0f13;z-index:1;animation:blink 1.2s infinite}
+.pick svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:#c9ced8}
+.pick option{color:#111;background:#fff}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.classes{display:flex;gap:6px;margin:14px -14px 0;padding:0 14px 2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.classes::-webkit-scrollbar{display:none}
+.classes button{flex:0 0 auto;scroll-snap-align:start;white-space:nowrap;display:flex;align-items:center;gap:7px;justify-content:center;text-align:center;min-height:40px;padding:6px 10px;border-radius:10px;border:1px solid #2b303a;background:#171a20;color:#d7dbe2;font-size:13px;font-weight:600;line-height:1.15;transition:background .15s,border-color .15s}
+.classes button:hover{border-color:#3a414d}
+.classes button[aria-pressed=true]{background:#fff;color:#0d0f13;border-color:#fff}
+.classes .dot{width:7px;height:7px;border-radius:50%;background:var(--red);flex:none;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.35}}
+@media(min-width:900px){.brand{flex-wrap:nowrap}.brand h1{flex:none;white-space:nowrap}
+@media(max-width:480px){.brand h1{font-size:30px}}@media(max-width:420px){.brand h1{font-size:27px}}@media(max-width:370px){.brand h1{font-size:24px}}
+.pick{position:relative;flex:0 1 auto;min-width:0}
+.pick select{appearance:none;-webkit-appearance:none;max-width:100%;min-height:40px;width:100%;padding:6px 30px 6px 10px;border-radius:10px;border:1px solid #3a414d;background:#1b1f26;color:#fff;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;cursor:pointer;text-overflow:ellipsis}
+.pick select:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.pick.on select{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.pick.on::before{content:"";position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--red);border:2px solid #0d0f13;z-index:1;animation:blink 1.2s infinite}
+.pick svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:#c9ced8}
+.pick option{color:#111;background:#fff}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.classes{flex-wrap:wrap;margin:14px 0 0;padding:0}}
+
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.sec{margin:16px 0}
+.sechd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 2px 8px}
+.sechd h2{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.sechd small{font-size:12px;color:var(--mut)}
+
+/* now on track */
+.now{margin-top:14px;overflow:hidden;border:0;background:#111318;color:#fff}
+.now[hidden]{display:none}
+body[data-tab=pt] .now .run{display:none}
+body[data-tab=pt] .nowtop{padding:10px 14px 8px}
+body[data-tab=pt] .now h2{font-size:22px}
+.nowtop{padding:14px 16px 10px;border-top:4px solid var(--red);display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.nowtop .eyebrow{color:#ff6b66}
+.now h2{font-family:"Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:clamp(24px,6vw,32px);line-height:1.05;margin-top:2px}
+.now p{margin:6px 0 0;font-size:13px;color:#c9ced8;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.run{display:grid}
+.run div{display:grid;grid-template-columns:1.8em 3.4em minmax(0,1fr) 6.6em 3.6em;gap:8px;align-items:center;padding:8px 16px;border-top:1px solid #23272f;font-size:14px}
+.run div:nth-child(even):not(.hd){background:#15181e}
+.run div>span:nth-child(n+4){text-align:right;font-variant-numeric:tabular-nums}
+.run div>span:nth-child(3){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.run .hd{font-size:11px;color:#8b93a1;text-transform:uppercase;letter-spacing:.06em;padding-top:6px;padding-bottom:6px}
+.run b{font-family:"Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif;font-size:19px;font-weight:700}
+.run .rk{font-size:12px;color:#8b93a1;white-space:nowrap}.run .rk.q{color:#7aa2ff;font-weight:700}.run .rk.i{color:#ff6b66;font-weight:700}
+.run div>span{white-space:nowrap}
+.run .pos{font-weight:700;color:#fff}
+@media(max-width:440px){.run div{grid-template-columns:1.5em 2.9em minmax(0,1fr) 6.2em 3em;gap:6px;padding:7px 12px;font-size:13px}.run b{font-size:17px}}
+.nowbtn{display:block;width:100%;padding:12px;border:0;border-top:1px solid #23272f;background:#191c23;color:#fff;font-weight:600;font-size:14px}
+.nowbtn:hover{background:#1f232b}
+.flag{display:inline-block;padding:2px 9px;border-radius:6px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#fff;color:#111}
+.flag.green{background:var(--green);color:#fff}.flag.yellow{background:#facc15;color:#111}.flag.red{background:var(--red);color:#fff}.flag.checkered{background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/10px 10px;color:#111;text-shadow:0 0 3px #fff}
+
+/* bottom nav */
+nav.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;width:min(360px,calc(100% - 28px));background:rgba(17,19,24,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+nav.bar button{border:0;border-radius:999px;min-height:46px;background:transparent;color:#c9ced8;font-weight:700;font-size:14px}
+nav.bar button[aria-pressed=true]{background:#fff;color:#0d0f13}
+.view[hidden]{display:none}
+
+/* race tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px;padding:10px}
+.tiles.wide{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+.ev{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:56px;padding:6px 4px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);transition:transform .1s,border-color .15s}
+.ev:hover{border-color:var(--mut)}
+.ev b{font-family:"Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif;font-size:19px;font-weight:700;line-height:1}
+.ev small{font-size:10.5px;color:var(--mut);font-weight:500}
+.ev.done{background:var(--card)}
+.ev.done::after{content:"";position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--green)}
+.ev.live{background:var(--red);border-color:var(--red);color:#fff}.ev.live small{color:#ffd9d7}
+.ev.live::after{content:"LIVE";position:absolute;top:-7px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:800;letter-spacing:.08em;background:#111;color:#fff;padding:1px 5px;border-radius:4px}
+.ev[aria-current=true]{outline:2px solid var(--ink);outline-offset:1px}
+.empty{color:var(--mut);padding:14px 12px;font-size:14px;margin:0}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);padding:0 12px 12px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+
+/* detail + tables */
+.detail{margin:16px 0 24px;overflow:hidden}
+.detail[hidden]{display:none}
+.dhd{padding:14px 16px;border-bottom:1px solid var(--line)}
+.dhd h2{font-family:"Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:26px;line-height:1}
+.dhd p{margin:4px 0 0;color:var(--mut);font-size:13px}
+.tbl{overflow-x:auto}
+table{border-collapse:separate;border-spacing:0;width:100%}
+th{position:sticky;top:0;background:var(--soft);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+td b.car{font-family:"Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif;font-size:18px;font-weight:700}
+.rkp{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:24px;padding:0 6px;border-radius:7px;background:var(--soft);font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+tr.q .rkp{background:var(--bluesoft);color:var(--blue)}
+tr.a .rkp{background:var(--red);color:#fff}
+tr.cut td{border-bottom:2px dashed var(--red)}
+tr.cutlbl td{padding:4px 10px;background:var(--redsoft);color:var(--red);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--line)}
+tr.f td{background:light-dark(#fff7d6,#2b2508)}
+.tag{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;background:var(--soft);color:var(--mut);border:1px solid var(--line)}
+.tag.Q{background:var(--bluesoft);color:var(--blue);border-color:transparent}
+.tag.A{background:var(--red);color:#fff;border-color:transparent}
+.tag.AB{background:var(--redsoft);color:var(--red);border-color:transparent}
+.tag.W{background:light-dark(#fff4d6,#2e2408);color:light-dark(#92600a,#f5c451);border-color:transparent}
+.tag.B{background:var(--ink);color:var(--card);border-color:transparent}
+.sf{display:block;font-size:11.5px;color:var(--mut);font-weight:500}
+.pts{font-weight:700;font-variant-numeric:tabular-nums}
+.pts small{font-weight:500;color:var(--mut);font-size:11px;margin-left:3px}
+@media(max-width:600px){table{font-size:13px}td,th{padding:8px 6px}td b.car{font-size:16px}.hidesm{display:none}}
+
+/* points tools */
+.tools{display:flex;gap:8px;align-items:center;padding:12px}
+.search{flex:1;position:relative}
+.search input{width:100%;min-height:42px;padding:8px 12px 8px 36px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-size:15px}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--mut)}
+.toggle{min-height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-weight:600;font-size:13px;white-space:nowrap}
+.toggle[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.cutnote{margin:0;padding:0 12px 12px;font-size:13px;color:var(--ink)}
+.cutnote small{display:block;color:var(--mut);margin-top:3px}
+.cuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 0}
+.cutsnote{grid-column:1/-1;margin:0 2px;font-size:12px;color:var(--mut)}
+.cutc .eyebrow small{display:block;font-size:10px;letter-spacing:.04em;text-transform:none;font-weight:600;margin-top:2px}
+.cutc.l{border-top:3px solid var(--ink)}
+.cutc{padding:11px 11px}
+.cutc .eyebrow{color:var(--mut)}
+.cutc .big{font-family:"Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:34px;line-height:1;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.cutc .big small{font-size:15px;font-weight:600;color:var(--mut);margin-left:4px;font-family:Inter,sans-serif}
+.cutc p{margin:0;font-size:12px;color:var(--mut);line-height:1.35}
+.cutc.q{border-top:3px solid var(--blue)}.cutc.i{border-top:3px solid var(--red)}
+.meter{height:5px;border-radius:9px;background:var(--line);margin:8px 0 6px;overflow:hidden}.meter i{display:block;height:100%;background:var(--ink);border-radius:9px}
+tr.inv .rkp{background:var(--red);color:#fff}
+tr.invcut td{border-bottom:2px dashed var(--red)}
+.dn{font-weight:600;margin-bottom:3px}
+body[data-tab=pt] .raonly,body[data-tab=ra] .ptonly{display:none}
+.need{display:inline-block;min-width:62px;text-align:center;padding:3px 8px;border-radius:999px;font-weight:700;font-size:12.5px}
+.need.q{background:var(--bluesoft);color:var(--blue)}.need.i{background:var(--redsoft);color:var(--red)}.need.out{background:var(--soft);color:var(--mut)}
+.needft{font-size:12px;color:var(--mut)}
+.hits{display:grid;gap:6px;padding:10px 12px 0}
+.hit{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.hit:hover{border-color:var(--mut)}
+.hit b{font-family:"Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif;font-size:19px;font-weight:700}
+.hit .dn2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.hit small{display:block;color:var(--mut);font-weight:500;font-size:12px}
+.hit .go{font-size:12.5px;font-weight:700;color:var(--blue);white-space:nowrap}
+.ev.match{outline:2px solid var(--amber);outline-offset:1px}
+tr.me td{background:light-dark(#fff7d6,#2b2508)}
+#pBody tr[data-car]{cursor:pointer}
+#pBody tr.me td{background:light-dark(#fff7d6,#2b2508)}#pBody tr.me td:first-child{box-shadow:inset 3px 0 0 var(--amber)}
+#pBody tr.up td{color:var(--mut)}#pBody tr.up b.car,#pBody tr.up .dn{color:var(--ink)}
+.needs{display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.needs .need{min-width:54px;font-size:11.5px;padding:2px 6px}
+.mine{margin-top:14px;padding:12px 14px;border-left:4px solid var(--amber);display:flex;align-items:center;gap:12px}
+#mine{display:grid;gap:8px;margin-top:14px}#mine .mine{margin-top:0}.mine.multi{padding:9px 12px}.mine.multi .mc{font-size:20px;min-width:2.4em}
+.mine.hint{border-left-color:var(--line);color:var(--mut);font-size:13px;padding:10px 14px}
+.mine .mc{font-family:"Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:34px;line-height:1}
+.mine .mi{flex:1;min-width:0}.mine .mi b{display:block;font-size:15px}.mine .mi span.ml{display:block;font-size:12.5px;color:var(--mut);margin:1px 0 5px}
+.mine .mx{border:0;background:transparent;color:var(--mut);font-size:20px;min-width:36px;min-height:36px}
+.stale{background:var(--amber);color:#111;font-weight:700;font-size:11.5px;padding:2px 8px;border-radius:999px}
+.card{transition:box-shadow .15s}
+.foot{text-align:center;color:var(--mut);font-size:12px;margin:22px 0}
+
+/* ---- clean pass: muted grayscale, one accent, one typeface ---- */
+:root{--bg:light-dark(#fafafa,#0a0a0a);--card:light-dark(#fff,#111);--ink:light-dark(#171717,#ededed);--mut:light-dark(#737373,#8f8f8f);--line:light-dark(#eaeaea,#222);--soft:light-dark(#f5f5f5,#191919);--red:#e5484d;--redsoft:light-dark(#fff0f0,#2a1314);--blue:light-dark(#2563eb,#70a5ff);--bluesoft:light-dark(#eff4ff,#111c33);--shadow:none;--r:10px}
+body{font-size:14px;letter-spacing:-.005em}
+.card{box-shadow:none}
+header{background:#0a0a0a;border-bottom:1px solid #222;padding:16px 0 14px}header::before{display:none}
+.brand h1{font-family:Inter,system-ui,sans-serif;text-transform:none;font-weight:700;font-size:21px;letter-spacing:-.025em}
+.brand h1 span{color:#fff}.brand h1::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:9px;vertical-align:middle;position:relative;top:-2px}
+.eyebrow{font-size:10.5px;letter-spacing:.09em;font-weight:600}
+header .eyebrow{color:#7d7d7d;margin-bottom:6px}
+.stat{font-size:12.5px;color:#a1a1a1;margin-top:10px}
+.pick select{border-radius:8px;background:#161616;border-color:#2a2a2a;font-weight:600;font-size:13px;min-height:36px}
+b.car,.run b,.ev b,.hit b,.mine .mc,.cutc .big,.now h2,.dhd h2{font-family:Inter,system-ui,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+td b.car{font-size:14.5px;font-weight:700}.run b{font-size:14.5px}.ev b{font-size:14.5px;font-weight:700}.hit b{font-size:15px}
+.now{background:#0f0f0f;border:1px solid #222}.nowtop{border-top:0}.now h2{font-size:19px;font-weight:700}.dhd h2{font-size:19px}
+.nowtop .eyebrow{color:var(--red)}.nowbtn{background:#141414;font-size:13px}
+.run div{border-top-color:#1f1f1f}.run div:nth-child(even):not(.hd){background:transparent}
+.cuts{gap:8px}.cutc{border-top:1px solid var(--line);padding:12px}.cutc.q,.cutc.i,.cutc.l{border-top:1px solid var(--line)}
+.cutc .eyebrow::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;background:var(--ink);position:relative;top:-1px}
+.cutc.i .eyebrow::before{background:var(--red)}.cutc.q .eyebrow::before{background:var(--blue)}
+.cutc .big{font-size:27px;font-weight:700;margin:8px 0 2px}.meter{height:3px;margin:9px 0 6px}.cutc p{font-size:11.5px}
+th{background:var(--card);font-size:10.5px;font-weight:600;letter-spacing:.07em}
+td{padding-top:10px;padding-bottom:10px}
+.rkp{background:transparent;color:var(--mut);font-weight:600;min-width:24px;padding:0;justify-content:flex-start}
+tr.q .rkp{background:transparent;color:var(--blue)}tr.inv .rkp,tr.a .rkp{background:transparent;color:var(--red)}
+.tag{border-radius:6px;font-weight:600;font-size:11px;padding:2px 7px}
+.tag.A{background:var(--redsoft);color:var(--red)}.tag.AB{background:transparent;border:1px dashed var(--red);color:var(--red)}
+.tag.Q{background:var(--bluesoft);color:var(--blue)}.tag.W{background:transparent;border:1px dashed var(--blue);color:var(--blue)}
+.tag.B{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.need{border-radius:6px;font-weight:600}
+.dn{font-weight:500}.pts{font-weight:600}
+.ev{border-radius:8px;min-height:50px}.ev.live{background:var(--redsoft);border-color:var(--red);color:var(--red)}.ev.live small{color:var(--red)}.ev.live::after{background:var(--red)}
+.search input,.toggle{border-radius:8px;font-size:14px}.toggle{font-size:12.5px}
+nav.bar{border-radius:12px;background:rgba(15,15,15,.94);border:1px solid #262626}nav.bar button{border-radius:9px;min-height:42px;font-weight:600;font-size:13.5px}
+.mine{border-left:1px solid var(--line);box-shadow:inset 3px 0 0 var(--amber)}#mine{display:grid;gap:8px;margin-top:14px}#mine .mine{margin-top:0}.mine.multi{padding:9px 12px}.mine.multi .mc{font-size:20px;min-width:2.4em}
+.mine.hint{box-shadow:none}.mine .mc{font-size:24px;font-weight:700}
+.sechd h2{font-size:11px;font-weight:600}.foot{font-size:11.5px}
+tr.cutlbl td{font-size:10.5px;font-weight:600}
+.cutc .eyebrow{letter-spacing:.04em;white-space:nowrap;font-size:10.5px}.cutc .eyebrow small{white-space:normal}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="eyebrow">Tulsa Expo Raceway · Dec 28 – Jan 2</div>
+  <div class="brand"><h1>Tulsa <span>Shootout</span></h1>
+   <label class="pick"><span class="sr">Class</span><select id="clsSel" aria-label="Class"></select><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></label></div>
+  <p class="stat" id="status">Connecting…</p>
+ </div>
+</header>
+
+<div class="wrap">
+<section class="card now" id="now" hidden>
+ <div class="nowtop"><div><div class="eyebrow">On track now</div><h2 id="nowName"></h2><p id="nowSub"></p></div></div>
+ <div class="run" id="nowRun"></div>
+ <button class="nowbtn" id="nowOpen"><span class="ptonly">See running order →</span><span class="raonly">Open full race →</span></button>
+</section>
+
+ <section class="view" id="vRa" hidden>
+  <div class="sec card"><div class="sechd" style="padding:12px 12px 0"><h2>Heats</h2><small id="cHeat"></small></div>
+   <div class="tools" style="padding-bottom:0"><label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="rfind" type="search" placeholder="Find your heat: car # or driver" aria-label="Find a car or driver in the races"></label></div>
+   <div id="rHits"></div><div id="lHeat"></div>
+   <div class="legend"><span><i style="background:var(--green)"></i>Final</span><span><i style="background:var(--red)"></i>Live</span><span><i style="background:var(--line)"></i>Lineup posted</span></div></div>
+  <div class="detail card" id="detail" hidden>
+   <div class="dhd"><h2 id="dName"></h2><p id="dSub"></p></div>
+   <div class="tbl"><table><thead id="dHead"></thead><tbody id="dBody"></tbody></table></div>
+  </div>
+  <div class="sec card"><div class="sechd" style="padding:12px 12px 0"><h2>Qualifiers</h2><small id="cQual"></small></div><div id="lQual"></div></div>
+  <div class="sec card"><div class="sechd" style="padding:12px 12px 0"><h2>Mains</h2><small id="cMain"></small></div><div id="lMain"></div></div>
+ </section>
+
+ <section class="view" id="vPt">
+  <div id="mine"></div>
+  <div class="cuts" id="cuts"></div>
+  <div class="sec card">
+   <div class="tools">
+    <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="find" type="search" placeholder="Find a car or driver" aria-label="Find a car or driver"></label>
+    <button class="toggle" id="onlyQ" aria-pressed="false">Top cut only</button>
+   </div>
+   <p class="cutnote" id="cutnote" hidden></p>
+   <div class="tbl"><table><thead id="pHead"></thead><tbody id="pBody"></tbody></table></div>
+  </div>
+ </section>
+ <p class="foot">Passing points: 100 for a win, 7 less per spot · +5 per spot gained · −1.5 per spot lost</p>
+</div>
+
+<nav class="bar" aria-label="Views">
+ <button id="tPt" aria-pressed="true">Points</button>
+ <button id="tRa" aria-pressed="false">Races</button>
+</nav>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ln=d=>{const p=String(d||'').trim().split(/\s+/);let l=p.pop()||'';if(/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(l)&&p.length)l=p.pop()+' '+l;return l};
+const fmt=n=>n==null?'–':Number.isInteger(n)?String(n):n.toFixed(1);
+
+// Class formats from the posted 2026-27 Shootout format.
+// Heat points by percentile of the field (0%,2%,…,100%), averaged across past Shootouts, scored on this year's chart.
+const H4=[132.8, 117.8, 114.5, 111, 108.3, 105.3, 104.8, 101.8, 100.3, 100, 99.3, 97, 96, 94, 92.8, 91.4, 89.1, 86.6, 84.9, 83.6, 81.8, 80, 78.9, 77.1, 76.3, 73.8, 71.5, 69.6, 68, 67.4, 64.3, 62, 61.4, 59.3, 57.9, 56.3, 55.3, 51.6, 49.8, 47.8, 46.5, 44.1, 43, 41, 37.9, 36.1, 33.9, 31.5, 28.4, 6.3, 0];
+const HC={"wo": [135.2, 118.4, 114.6, 110.8, 108.2, 105.2, 104.6, 101.4, 100.2, 100, 99, 97.2, 96, 94, 92.8, 91.5, 89.1, 86.5, 84.9, 83.8, 82, 80, 78.9, 77.2, 76.2, 74, 71.6, 69.8, 68.4, 67.5, 64.4, 62.2, 61.5, 59.6, 57.9, 56.3, 54.9, 51.5, 49.6, 47.5, 46.2, 44, 42.8, 41, 38.2, 36.3, 33.9, 31.6, 27.7, 5, 0], "nwo": [143, 125.2, 118, 113.8, 110.8, 109.6, 107, 105, 103.4, 101.2, 100.2, 98.8, 97.6, 96, 93.6, 92.2, 91.5, 89.9, 87, 84.7, 83.2, 81, 79.1, 77.4, 75.2, 72.9, 71.3, 69.8, 67.4, 65.1, 63.1, 61.5, 59.9, 57.7, 56, 54.8, 52, 50.2, 48.7, 47.6, 44.1, 42.9, 41.6, 39.5, 37.2, 35.7, 33.9, 32.3, 27.1, 14.4, 0], "ra": [127.2, 120.8, 112.2, 110.8, 108.4, 106.2, 103.4, 102.2, 101.6, 99.8, 98.8, 98.2, 95.4, 94.2, 93.1, 92.2, 91.9, 89.9, 88.6, 86.6, 85.4, 84.4, 83.2, 81.8, 79.8, 77.6, 76.3, 74.7, 72.6, 70.6, 68.8, 67.5, 65.4, 64.3, 63, 59.6, 58.6, 57.1, 55.3, 53.7, 51.8, 50, 48.3, 46.6, 44.5, 43.3, 42.2, 39.7, 37.9, 34.1, 14], "ac": [136.2, 117.6, 113.8, 110.2, 108, 105, 103.8, 101, 100, 99.6, 98.2, 96.6, 95.6, 93.5, 92.1, 91.5, 89.9, 87.2, 85.6, 84.8, 83.7, 81.8, 80, 77.5, 76.6, 74.6, 72.9, 70.3, 68.9, 67.4, 64.3, 62.8, 60.6, 59, 57.3, 55.8, 53.3, 50.8, 49.3, 47.5, 44.9, 43.1, 41.7, 39.9, 37.6, 35.7, 33.8, 31.8, 22.9, 11.2, 0], "snw": [141, 125, 116.8, 113.8, 111, 107.8, 105.8, 104.4, 102, 100.4, 99.6, 98.8, 97.6, 96.4, 94, 92.5, 91.6, 89.9, 87.4, 85.7, 84.3, 82.6, 79.6, 77.5, 76.2, 74.4, 71.9, 70.5, 68.2, 66.7, 63.6, 62.6, 60.3, 57.9, 56.2, 54.4, 51.3, 49.5, 48.4, 47.1, 44.1, 42.6, 40.6, 38.7, 36.8, 35.2, 33.3, 30.8, 16.8, 5, 0], "jr": [125.6, 123, 117, 112.8, 110.6, 107.4, 106.2, 105.6, 104.4, 102.6, 101, 100, 99, 97.8, 96.6, 94.5, 93.4, 91.2, 89.9, 88.8, 86.7, 85.9, 84.6, 83.6, 81.6, 79.1, 78.2, 76.3, 75.1, 73.4, 71.5, 69.9, 69.8, 68.1, 66.1, 63.7, 63, 61.6, 60.3, 58.8, 57.9, 56.2, 54.7, 52.4, 51.4, 50.3, 49.6, 46.5, 43.5, 32.7, 0]};
+const H5=HC.wo,HA=HC.ac;
+const BIG={toQ:128,qn:8,inv:32,aLock:16,bands:[[129,240,'C'],[241,336,'D'],[337,432,'E'],[433,1e9,'F']]};
+const CLASSES=[
+ {k:'wo',short:'Winged Outlaw',name:'Winged Outlaw',...BIG,hist:HC.wo,field:340,lockHist:206,histNote:'the last 5 Shootouts'},
+ {k:'snw',short:'Stock NW',name:'Stock Non-Wing',...BIG,hist:HC.snw,field:527,lockHist:213,histNote:'the last 5 Shootouts'},
+ {k:'ac',short:'A-Class',name:'A-Class Winged',...BIG,hist:HC.ac,field:539,lockHist:209,histNote:'the last 5 Shootouts'},
+ {k:'nwo',short:'NW Outlaw',name:'Non-Wing Outlaw',...BIG,hist:HC.nwo,field:497,lockHist:214,histNote:'the last 5 Shootouts'},
+ {k:'jr',short:'Juniors',name:'Junior Sprints',hist:HC.jr,field:147,lockHist:200,histNote:'the last 5 Shootouts',toQ:72,qn:6,inv:24,aLock:12,bands:[[73,1e9,'C']]},
+ {k:'ra',short:'Restricted',name:'Restricted A-Class',hist:HC.ra,field:218,lockHist:196,histNote:'the last 5 Shootouts',toQ:112,qn:8,inv:32,aLock:16,bands:[[113,1e9,'C']]},
+ {k:'ly',short:'TEST 2025',name:'TEST: 2025 Winged Outlaw',hist:H4,field:283,lockHist:206,histNote:'the 4 Shootouts before 2025',toQ:112,qn:8,inv:32,aLock:16,bands:[[113,208,'C'],[209,1e9,'D']]},
+];
+const CK=Object.fromEntries(CLASSES.map(c=>[c.k,c]));
+
+// Passing points: 100 for 1st, 7 less per spot; +5 per spot gained, -1.5 per spot lost.
+const base=p=>100-7*(p-1);
+function pts(st,pos){if(!pos)return 0;let v=base(pos);if(st){v+=st>pos?5*(st-pos):-1.5*(pos-st)}return v}
+
+let RACES=[],META={},live=false,cls='wo',tab='pt',sel=null,onlyQ=false,q='';
+const SEED=/*SEED*/{"races":[{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 1","num":1,"rows":[{"car":"5B","driver":"Rodgers","pos":null,"start":1},{"car":"19M","driver":"Ruth","pos":null,"start":2},{"car":"28Y","driver":"Yacono","pos":null,"start":3},{"car":"05C","driver":"Carroll","pos":null,"start":4},{"car":"7A","driver":"Jesina","pos":null,"start":5},{"car":"95B","driver":"Roselli","pos":null,"start":6},{"car":"3K","driver":"Avila","pos":null,"start":7},{"car":"48X","driver":"Schleicher","pos":null,"start":8},{"car":"7F","driver":"Bartley","pos":null,"start":9},{"car":"40D","driver":"Feger","pos":null,"start":10}],"status":"up","id":"wo_h1"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 10","num":10,"rows":[{"car":"88T","driver":"Torgerson","pos":null,"start":1},{"car":"66","driver":"Graham","pos":null,"start":2},{"car":"25","driver":"Spence","pos":null,"start":3},{"car":"04J","driver":"Rexrode","pos":null,"start":4},{"car":"51","driver":"Huish","pos":null,"start":5},{"car":"8W","driver":"Wagner","pos":null,"start":6},{"car":"32W","driver":"Kunsman","pos":null,"start":7},{"car":"11N","driver":"Midkiff","pos":null,"start":8},{"car":"29A","driver":"Brown","pos":null,"start":9},{"car":"61X","driver":"Petock","pos":null,"start":10}],"status":"up","id":"wo_h10"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 11","num":11,"rows":[{"car":"9M","driver":"McIntyre Jr","pos":null,"start":1},{"car":"1C","driver":"Cattlett","pos":null,"start":2},{"car":"22S","driver":"Soares","pos":null,"start":3},{"car":"70","driver":"Reaves","pos":null,"start":4},{"car":"29E","driver":"Edwards","pos":null,"start":5},{"car":"63","driver":"Key","pos":null,"start":6},{"car":"2K","driver":"Simpson","pos":null,"start":7},{"car":"5D","driver":"Daum","pos":null,"start":8},{"car":"297","driver":"Berglan","pos":null,"start":9},{"car":"10P","driver":"Randall","pos":null,"start":10}],"status":"up","id":"wo_h11"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 12","num":12,"rows":[{"car":"69X","driver":"Bauldwin","pos":null,"start":1},{"car":"07A","driver":"Morgan","pos":null,"start":2},{"car":"98L","driver":"Laflin","pos":null,"start":3},{"car":"2G","driver":"Benson","pos":null,"start":4},{"car":"24N","driver":"Eggleston","pos":null,"start":5},{"car":"08","driver":"Kamisky","pos":null,"start":6},{"car":"11X","driver":"McBride","pos":null,"start":7},{"car":"11","driver":"Miller","pos":null,"start":8},{"car":"91","driver":"Frisell","pos":null,"start":9},{"car":"2M","driver":"McGimpsey","pos":null,"start":10}],"status":"up","id":"wo_h12"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 13","num":13,"rows":[{"car":"20K","driver":"Keeney","pos":null,"start":1},{"car":"15G","driver":"Glazier","pos":null,"start":2},{"car":"32G","driver":"Miller","pos":null,"start":3},{"car":"55N","driver":"Hinkley","pos":null,"start":4},{"car":"97K","driver":"Page","pos":null,"start":5},{"car":"77S","driver":"Strong","pos":null,"start":6},{"car":"9B","driver":"Bauman","pos":null,"start":7},{"car":"44T","driver":"Turner","pos":null,"start":8},{"car":"41H","driver":"Hardy","pos":null,"start":9},{"car":"H85","driver":"Miron","pos":null,"start":10}],"status":"up","id":"wo_h13"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 14","num":14,"rows":[{"car":"22E","driver":"Holden","pos":null,"start":1},{"car":"86","driver":"Pursley","pos":null,"start":2},{"car":"18B","driver":"Busch","pos":null,"start":3},{"car":"12J","driver":"Avedisian","pos":null,"start":4},{"car":"14X","driver":"Magic","pos":null,"start":5},{"car":"69H","driver":"Ort","pos":null,"start":6},{"car":"75J","driver":"Baca","pos":null,"start":7},{"car":"42X","driver":"Hinton","pos":null,"start":8},{"car":"222","driver":"Porter","pos":null,"start":9},{"car":"97C","driver":"Kemenah","pos":null,"start":10}],"status":"up","id":"wo_h14"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 15","num":15,"rows":[{"car":"25J","driver":"Jost","pos":null,"start":1},{"car":"26K","driver":"Pahule","pos":null,"start":2},{"car":"95K","driver":"Kelly","pos":null,"start":3},{"car":"102","driver":"Slough","pos":null,"start":4},{"car":"29M","driver":"Mann","pos":null,"start":5},{"car":"10J","driver":"Yantis","pos":null,"start":6},{"car":"14O","driver":"Smith","pos":null,"start":7},{"car":"09K","driver":"Mallett","pos":null,"start":8},{"car":"2","driver":"Pavel","pos":null,"start":9},{"car":"42C","driver":"Carpenter","pos":null,"start":10}],"status":"up","id":"wo_h15"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 16","num":16,"rows":[{"car":"29D","driver":"Daugherty","pos":null,"start":1},{"car":"95M","driver":"Moss","pos":null,"start":2},{"car":"14D","driver":"Jewett","pos":null,"start":3},{"car":"14G","driver":"Marsha","pos":null,"start":4},{"car":"68","driver":"Morgan","pos":null,"start":5},{"car":"24W","driver":"Weisenfluh","pos":null,"start":6},{"car":"64","driver":"Spencer","pos":null,"start":7},{"car":"79D","driver":"Duinkerken","pos":null,"start":8},{"car":"1P","driver":"Potter","pos":null,"start":9},{"car":"21Z","driver":"Curtis","pos":null,"start":10}],"status":"up","id":"wo_h16"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 17","num":17,"rows":[{"car":"12H","driver":"Loss","pos":null,"start":1},{"car":"8D","driver":"Highley","pos":null,"start":2},{"car":"3","driver":"Schroeder","pos":null,"start":3},{"car":"32D","driver":"Stewart","pos":null,"start":4},{"car":"21W","driver":"Parker","pos":null,"start":5},{"car":"2P","driver":"Schmidt","pos":null,"start":6},{"car":"88Z","driver":"Torgerson","pos":null,"start":7},{"car":"24C","driver":"Dons","pos":null,"start":8},{"car":"72","driver":"Green","pos":null,"start":9},{"car":"22W","driver":"Whitney","pos":null,"start":10}],"status":"up","id":"wo_h17"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 18","num":18,"rows":[{"car":"96","driver":"Herrington","pos":null,"start":1},{"car":"5T","driver":"Thurein","pos":null,"start":2},{"car":"29T","driver":"Thorson","pos":null,"start":3},{"car":"87C","driver":"Edwards","pos":null,"start":4},{"car":"52N","driver":"Newman","pos":null,"start":5},{"car":"22X","driver":"Ray","pos":null,"start":6},{"car":"15V","driver":"Kassik","pos":null,"start":7},{"car":"57","driver":"Burck","pos":null,"start":8},{"car":"77L","driver":"Gabbard","pos":null,"start":9},{"car":"07D","driver":"Davis","pos":null,"start":10}],"status":"up","id":"wo_h18"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 19","num":19,"rows":[{"car":"09","driver":"Brooks","pos":null,"start":1},{"car":"7","driver":"Thurein","pos":null,"start":2},{"car":"19D","driver":"Dolack","pos":null,"start":3},{"car":"34","driver":"Engler","pos":null,"start":4},{"car":"95A","driver":"Hall","pos":null,"start":5},{"car":"112","driver":"Gatlin","pos":null,"start":6},{"car":"1H","driver":"Hamelmann","pos":null,"start":7},{"car":"99B","driver":"Danner","pos":null,"start":8},{"car":"81","driver":"Flud","pos":null,"start":9},{"car":"77C","driver":"Howard","pos":null,"start":10}],"status":"up","id":"wo_h19"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 2","num":2,"rows":[{"car":"3Z","driver":"Zorn","pos":null,"start":1},{"car":"94","driver":"Faccinto","pos":null,"start":2},{"car":"83H","driver":"Hutchison","pos":null,"start":3},{"car":"99C","driver":"High","pos":null,"start":4},{"car":"66J","driver":"Clay","pos":null,"start":5},{"car":"15S","driver":"Schaadt","pos":null,"start":6},{"car":"38J","driver":"Wood Jr","pos":null,"start":7},{"car":"49S","driver":"Fauver","pos":null,"start":8},{"car":"29G","driver":"Robie","pos":null,"start":9},{"car":"41X","driver":"Stark","pos":null,"start":10}],"status":"up","id":"wo_h2"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 20","num":20,"rows":[{"car":"29B","driver":"Jacobs","pos":null,"start":1},{"car":"32T","driver":"Tucker","pos":null,"start":2},{"car":"17M","driver":"Miller","pos":null,"start":3},{"car":"17V","driver":"Ranuio","pos":null,"start":4},{"car":"58","driver":"Halter","pos":null,"start":5},{"car":"144","driver":"Paul","pos":null,"start":6},{"car":"9","driver":"Edgar","pos":null,"start":7},{"car":"04H","driver":"Heflin","pos":null,"start":8},{"car":"55G","driver":"Gardner","pos":null,"start":9},{"car":"K9","driver":"Holm","pos":null,"start":10}],"status":"up","id":"wo_h20"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 21","num":21,"rows":[{"car":"01J","driver":"Sharrah","pos":null,"start":1},{"car":"14","driver":"Hollan","pos":null,"start":2},{"car":"61C","driver":"Tinsley","pos":null,"start":3},{"car":"1E","driver":"Braundmeier","pos":null,"start":4},{"car":"14W","driver":"Kroening","pos":null,"start":5},{"car":"49R","driver":"Barnes","pos":null,"start":6},{"car":"28C","driver":"Brown","pos":null,"start":7},{"car":"29","driver":"Seratt","pos":null,"start":8},{"car":"371","driver":"Purdue","pos":null,"start":9},{"car":"15K","driver":"Howard","pos":null,"start":10}],"status":"up","id":"wo_h21"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 22","num":22,"rows":[{"car":"12P","driver":"Hackworth","pos":null,"start":1},{"car":"46G","driver":"Geragi","pos":null,"start":2},{"car":"5Z","driver":"Shelton","pos":null,"start":3},{"car":"88","driver":"McCutcheon","pos":null,"start":4},{"car":"21J","driver":"Key","pos":null,"start":5},{"car":"88Y","driver":"Yohn","pos":null,"start":6},{"car":"68R","driver":"Green","pos":null,"start":7},{"car":"13T","driver":"Mitchell","pos":null,"start":8},{"car":"14H","driver":"Herr","pos":null,"start":9},{"car":"3C","driver":"Cannon","pos":null,"start":10}],"status":"up","id":"wo_h22"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 23","num":23,"rows":[{"car":"51B","driver":"Boertje","pos":null,"start":1},{"car":"93X","driver":"Lucas","pos":null,"start":2},{"car":"14B","driver":"Beason","pos":null,"start":3},{"car":"62A","driver":"Blair","pos":null,"start":4},{"car":"28","driver":"Mathews","pos":null,"start":5},{"car":"18T","driver":"Roberts","pos":null,"start":6},{"car":"17W","driver":"Williams","pos":null,"start":7},{"car":"9P","driver":"Casillas","pos":null,"start":8},{"car":"25P","driver":"Pio","pos":null,"start":9},{"car":"9R","driver":"Ramsey","pos":null,"start":10}],"status":"up","id":"wo_h23"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 24","num":24,"rows":[{"car":"60M","driver":"McDoulett Jr","pos":null,"start":1},{"car":"01","driver":"Larson","pos":null,"start":2},{"car":"5","driver":"Huish","pos":null,"start":3},{"car":"25I","driver":"Williams","pos":null,"start":4},{"car":"87","driver":"Ballard","pos":null,"start":5},{"car":"81B","driver":"Flatt","pos":null,"start":6},{"car":"49","driver":"Emeterio Jr","pos":null,"start":7},{"car":"84D","driver":"Maust","pos":null,"start":8},{"car":"17D","driver":"Davenport","pos":null,"start":9},{"car":"48","driver":"McDaniel","pos":null,"start":10}],"status":"up","id":"wo_h24"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 25","num":25,"rows":[{"car":"73G","driver":"Goodrich","pos":null,"start":1},{"car":"99J","driver":"Baptiste","pos":null,"start":2},{"car":"52","driver":"Hahn","pos":null,"start":3},{"car":"21S","driver":"Snyder Jr","pos":null,"start":4},{"car":"21C","driver":"Bell","pos":null,"start":5},{"car":"73T","driver":"Christianson","pos":null,"start":6},{"car":"04","driver":"Hazell","pos":null,"start":7},{"car":"10A","driver":"Axsom","pos":null,"start":8},{"car":"12K","driver":"Woods","pos":null,"start":9},{"car":"88J","driver":"Amantea","pos":null,"start":10}],"status":"up","id":"wo_h25"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 26","num":26,"rows":[{"car":"10L","driver":"Lundy","pos":null,"start":1},{"car":"75B","driver":"Lewis","pos":null,"start":2},{"car":"32C","driver":"Crooms","pos":null,"start":3},{"car":"52S","driver":"Spohn","pos":null,"start":4},{"car":"13G","driver":"Schmidt","pos":null,"start":5},{"car":"33K","driver":"Korn","pos":null,"start":6},{"car":"2V","driver":"Vincent","pos":null,"start":7},{"car":"97","driver":"Roberts","pos":null,"start":8},{"car":"95","driver":"Morrow","pos":null,"start":9},{"car":"29S","driver":"Scott","pos":null,"start":10}],"status":"up","id":"wo_h26"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 27","num":27,"rows":[{"car":"00T","driver":"Stark","pos":null,"start":1},{"car":"9D","driver":"DeMarco","pos":null,"start":2},{"car":"81G","driver":"Ramessar","pos":null,"start":3},{"car":"7H","driver":"Andrews","pos":null,"start":4},{"car":"2T","driver":"Zeller","pos":null,"start":5},{"car":"62","driver":"Burrows","pos":null,"start":6},{"car":"51F","driver":"Taylor","pos":null,"start":7},{"car":"20Q","driver":"Reese","pos":null,"start":8},{"car":"99D","driver":"Dawson","pos":null,"start":9},{"car":"97$","driver":"Lacombe","pos":null,"start":10}],"status":"up","id":"wo_h27"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 28","num":28,"rows":[{"car":"8L","driver":"Lunsford","pos":null,"start":1},{"car":"29R","driver":"Laplante","pos":null,"start":2},{"car":"33J","driver":"Roser","pos":null,"start":3},{"car":"4J","driver":"Jelinek","pos":null,"start":4},{"car":"17C","driver":"McIntosh","pos":null,"start":5},{"car":"15","driver":"Rankin","pos":null,"start":6},{"car":"12X","driver":"Paul","pos":null,"start":7},{"car":"12G","driver":"Myers","pos":null,"start":8},{"car":"5Y","driver":"Shelton","pos":null,"start":9},{"car":"16S","driver":"Sozinho","pos":null,"start":10}],"status":"up","id":"wo_h28"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 29","num":29,"rows":[{"car":"81T","driver":"Tovo","pos":null,"start":1},{"car":"43","driver":"Perry","pos":null,"start":2},{"car":"75","driver":"Bolt","pos":null,"start":3},{"car":"5L","driver":"Jesina","pos":null,"start":4},{"car":"2Z","driver":"McNally","pos":null,"start":5},{"car":"71A","driver":"Price","pos":null,"start":6},{"car":"14T","driver":"Walton","pos":null,"start":7},{"car":"23X","driver":"Quiggle","pos":null,"start":8},{"car":"15X","driver":"Skinner","pos":null,"start":9},{"car":"70X","driver":"McCarter","pos":null,"start":10}],"status":"up","id":"wo_h29"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 3","num":3,"rows":[{"car":"4S","driver":"Hill","pos":null,"start":1},{"car":"73F","driver":"Fulghum","pos":null,"start":2},{"car":"19J","driver":"Robison","pos":null,"start":3},{"car":"22B","driver":"Hughes","pos":null,"start":4},{"car":"11M","driver":"Martella","pos":null,"start":5},{"car":"5P","driver":"Porter","pos":null,"start":6},{"car":"2X","driver":"Barnes","pos":null,"start":7},{"car":"77X","driver":"Gabbard","pos":null,"start":8},{"car":"73","driver":"McDougal","pos":null,"start":9},{"car":"32A","driver":"Sewell","pos":null,"start":10}],"status":"up","id":"wo_h3"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 30","num":30,"rows":[{"car":"27B","driver":"Bolding","pos":null,"start":1},{"car":"07","driver":"Howard","pos":null,"start":2},{"car":"10G","driver":"Peters","pos":null,"start":3},{"car":"4X","driver":"Allgayer","pos":null,"start":4},{"car":"17","driver":"Hagan","pos":null,"start":5},{"car":"6","driver":"Kilmer","pos":null,"start":6},{"car":"99G","driver":"Greenlaw","pos":null,"start":7},{"car":"55X","driver":"Mauldin","pos":null,"start":8},{"car":"26A","driver":"Hall","pos":null,"start":9},{"car":"444","driver":"Black","pos":null,"start":10}],"status":"up","id":"wo_h30"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 31","num":31,"rows":[{"car":"21B","driver":"Beinhower","pos":null,"start":1},{"car":"40","driver":"Shietze","pos":null,"start":2},{"car":"1","driver":"Wheeler Jr","pos":null,"start":3},{"car":"20R","driver":"Thornton Jr","pos":null,"start":4},{"car":"0G","driver":"Smithley","pos":null,"start":5},{"car":"37X","driver":"Bezio","pos":null,"start":6},{"car":"43E","driver":"Hamblen","pos":null,"start":7},{"car":"41","driver":"Robb","pos":null,"start":8},{"car":"729","driver":"Kirkpatrick","pos":null,"start":9},{"car":"73K","driver":"Knigge","pos":null,"start":10}],"status":"up","id":"wo_h31"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 32","num":32,"rows":[{"car":"18","driver":"Roberts","pos":null,"start":1},{"car":"F3","driver":"Jaeger","pos":null,"start":2},{"car":"00P","driver":"Knecht","pos":null,"start":3},{"car":"2J","driver":"Weldon","pos":null,"start":4},{"car":"82B","driver":"Bullock","pos":null,"start":5},{"car":"7J","driver":"Faccinto","pos":null,"start":6},{"car":"21D","driver":"Osantowski","pos":null,"start":7},{"car":"40R","driver":"Cannon","pos":null,"start":8},{"car":"73M","driver":"Miller","pos":null,"start":9},{"car":"12","driver":"Ruppe","pos":null,"start":10}],"status":"up","id":"wo_h32"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 33","num":33,"rows":[{"car":"01R","driver":"Smith","pos":null,"start":1},{"car":"17B","driver":"Roush","pos":null,"start":2},{"car":"28B","driver":"Botelho","pos":null,"start":3},{"car":"3G","driver":"Gross","pos":null,"start":4},{"car":"46T","driver":"Thompson","pos":null,"start":5},{"car":"17S","driver":"Shaid","pos":null,"start":6},{"car":"1T","driver":"Hoffmans","pos":null,"start":7},{"car":"74","driver":"Taylor","pos":null,"start":8},{"car":"45","driver":"Camden","pos":null,"start":9},{"car":"2L","driver":"Hess","pos":null,"start":10}],"status":"up","id":"wo_h33"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 34","num":34,"rows":[{"car":"K29","driver":"Landis","pos":null,"start":1},{"car":"6X","driver":"Crews","pos":null,"start":2},{"car":"21K","driver":"Kunsman Jr","pos":null,"start":3},{"car":"1K","driver":"Larson","pos":null,"start":4},{"car":"21H","driver":"Hinck","pos":null,"start":5},{"car":"93","driver":"Stephens","pos":null,"start":6},{"car":"71","driver":"Beattie","pos":null,"start":7},{"car":"15D","driver":"Schaadt","pos":null,"start":8},{"car":"2F","driver":"Friesen","pos":null,"start":9},{"car":"52D","driver":"Daly","pos":null,"start":10}],"status":"up","id":"wo_h34"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 4","num":4,"rows":[{"car":"100","driver":"Massey","pos":null,"start":1},{"car":"17H","driver":"Holt","pos":null,"start":2},{"car":"18D","driver":"Alderman","pos":null,"start":3},{"car":"1F","driver":"Fries","pos":null,"start":4},{"car":"19C","driver":"Schott","pos":null,"start":5},{"car":"00","driver":"Jessop","pos":null,"start":6},{"car":"15H","driver":"Ruppert","pos":null,"start":7},{"car":"129","driver":"Amerson","pos":null,"start":8},{"car":"14E","driver":"Trammell","pos":null,"start":9},{"car":"27T","driver":"Henion","pos":null,"start":10}],"status":"up","id":"wo_h4"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 5","num":5,"rows":[{"car":"9E","driver":"Dietrich","pos":null,"start":1},{"car":"38","driver":"Landis","pos":null,"start":2},{"car":"22Z","driver":"Huffman","pos":null,"start":3},{"car":"22M","driver":"Moser","pos":null,"start":4},{"car":"5R","driver":"Chamness","pos":null,"start":5},{"car":"14S","driver":"Slade","pos":null,"start":6},{"car":"42","driver":"Afdahl","pos":null,"start":7},{"car":"41Z","driver":"Havens","pos":null,"start":8},{"car":"13V","driver":"Vasconcellos","pos":null,"start":9},{"car":"161","driver":"Taft","pos":null,"start":10}],"status":"up","id":"wo_h5"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 6","num":6,"rows":[{"car":"66K","driver":"Kirkman","pos":null,"start":1},{"car":"55J","driver":"Martin","pos":null,"start":2},{"car":"14U","driver":"Moseley","pos":null,"start":3},{"car":"57J","driver":"Johnson","pos":null,"start":4},{"car":"13K","driver":"Dicero","pos":null,"start":5},{"car":"09D","driver":"Davis","pos":null,"start":6},{"car":"41B","driver":"Snyder","pos":null,"start":7},{"car":"76","driver":"Boertje","pos":null,"start":8},{"car":"12C","driver":"Spicola","pos":null,"start":9},{"car":"15R","driver":"Key","pos":null,"start":10}],"status":"up","id":"wo_h6"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 7","num":7,"rows":[{"car":"55C","driver":"Cline","pos":null,"start":1},{"car":"50H","driver":"Halpain","pos":null,"start":2},{"car":"35L","driver":"Gossard","pos":null,"start":3},{"car":"126","driver":"Criste","pos":null,"start":4},{"car":"127","driver":"Hough","pos":null,"start":5},{"car":"11A","driver":"McDougal","pos":null,"start":6},{"car":"1J","driver":"Newell","pos":null,"start":7},{"car":"23J","driver":"Castro","pos":null,"start":8},{"car":"14M","driver":"Morabito","pos":null,"start":9},{"car":"39","driver":"Disinger","pos":null,"start":10}],"status":"up","id":"wo_h7"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 8","num":8,"rows":[{"car":"15E","driver":"Morgan","pos":null,"start":1},{"car":"66B","driver":"Graham","pos":null,"start":2},{"car":"911","driver":"Sorrels","pos":null,"start":3},{"car":"84X","driver":"Wolfe","pos":null,"start":4},{"car":"9C","driver":"Bell","pos":null,"start":5},{"car":"16G","driver":"Jewett","pos":null,"start":6},{"car":"16","driver":"Porter","pos":null,"start":7},{"car":"141","driver":"Bridgeman","pos":null,"start":8},{"car":"25S","driver":"Sokol","pos":null,"start":9},{"car":"71G","driver":"Price","pos":null,"start":10}],"status":"up","id":"wo_h8"},{"cls":"wo","flag":"","kind":"heat","lap":0,"laps":8,"name":"Heat 9","num":9,"rows":[{"car":"30S","driver":"Slesinski","pos":null,"start":1},{"car":"15N","driver":"Allison","pos":null,"start":2},{"car":"5X","driver":"Hyland","pos":null,"start":3},{"car":"196","driver":"Chorney","pos":null,"start":4},{"car":"151","driver":"Miller","pos":null,"start":5},{"car":"88B","driver":"Bell","pos":null,"start":6},{"car":"14J","driver":"Nunley","pos":null,"start":7},{"car":"61","driver":"Lucas","pos":null,"start":8},{"car":"26X","driver":"Hooper","pos":null,"start":9},{"car":"6D","driver":"Dawson","pos":null,"start":10}],"status":"up","id":"wo_h9"}],"meta":{"updated":1798487680902}}/*END*/;
+let noDb=false,gotDb=false;
+if(SEED){RACES=SEED.races||[];META=SEED.meta||{};live=true}
+let showTest=false,lastChange=0;
+try{showTest=localStorage.getItem('ts_test')==='1'}catch(e){}
+try{const h=location.hash.slice(1);if(h==='test'){showTest=true;try{localStorage.setItem('ts_test','1')}catch(e){}}else if(h==='races')tab='ra';else if(h&&h!=='points'){sel=h;tab='ra'}}catch(e){}
+try{const s=localStorage.getItem('ts_cls');if(s&&CK[s])cls=s}catch(e){}
+if(cls==='ly'&&!showTest)cls='wo';
+const myKey=()=>'ts_my_'+cls;
+const getMine=()=>{let v=window['_'+myKey()];if(!v){try{const r=localStorage.getItem(myKey());if(r)v=r[0]==='['?JSON.parse(r):[r]}catch(e){}}return Array.isArray(v)?v:[]};
+const setMine=a=>{window['_'+myKey()]=a;try{a.length?localStorage.setItem(myKey(),JSON.stringify(a)):localStorage.removeItem(myKey())}catch(e){}};
+const toggleMine=car=>{const a=getMine().slice(),i=a.indexOf(car);if(i>=0)a.splice(i,1);else a.push(car);setMine(a)};
+
+const kindOrder={heat:0,qual:1,main:2};
+const raceLabel=r=>r.name||((r.kind==='heat'?'Heat ':r.kind==='qual'?'Qualifier ':'')+(r.idx??''));
+
+function compute(c){
+ const C=CK[c],R=RACES.filter(r=>r.cls===c),D=new Map();
+ const get=(car,driver)=>{let d=D.get(car);if(!d){d={car,driver,heat:null,hnum:1e9,hst:null,hpos:null,hs:'up',qual:null,qst:null,qpos:null,qs:'up',qname:''};D.set(car,d)}if(driver&&!d.driver)d.driver=driver;return d};
+ const heats=R.filter(r=>r.kind==='heat').sort((a,b)=>a.num-b.num),quals=R.filter(r=>r.kind==='qual');
+ for(const h of heats)for(const x of h.rows||[]){const d=get(x.car,x.driver);d.hnum=h.num;d.hname=raceLabel(h);d.hs=h.status;d.hst=x.start??null;if(h.status==='up'){d.heat=null;continue}d.hpos=x.pos??null;d.heat=x.pos?pts(x.start,x.pos):(h.status==='done'?0:null)}
+ for(const qr of quals)for(const x of qr.rows||[]){const d=get(x.car,x.driver);d.qname=raceLabel(qr);d.qs=qr.status;d.qst=x.start??null;if(qr.status==='up'){d.qual=null;continue}d.qpos=x.pos??null;d.qual=x.pos?pts(x.start,x.pos):(qr.status==='done'?0:null)}
+ const all=[...D.values()];
+ // heat ranking, tiebreak: earlier heat race number
+ all.sort((a,b)=>((b.heat??-1e9)-(a.heat??-1e9))||(a.hnum-b.hnum));
+ all.forEach((d,i)=>{d.hrank=d.heat==null?null:i+1});
+ const qStarted=quals.some(x=>x.status!=='up');
+ const inQ=all.filter(d=>d.hrank&&d.hrank<=C.toQ);
+ inQ.forEach(d=>{const r=d.hrank-1;d.pq=(r%C.qn)+1;const row=Math.floor(r/C.qn);d.pqs=row<4&&r<C.inv?4-row:row+1;});
+ for(const d of all){d.total=(d.heat??0)+(d.qual??0);d.band=null;
+  if(d.hrank==null)continue;
+  if(d.hrank<=C.toQ)d.band='Q';else{const b=C.bands.find(b=>d.hrank>=b[0]&&d.hrank<=b[1]);d.band=b?b[2]:null}}
+ let crank=[];
+ if(qStarted){crank=inQ.slice().sort((a,b)=>(b.total-a.total)||(a.hrank-b.hrank));crank.forEach((d,i)=>{d.crank=i+1;d.band=i<C.aLock?'A':'B'})}
+ return {C,all,heats,quals,mains:R.filter(r=>r.kind==='main').sort((a,b)=>a.num-b.num),qStarted,crank,heatsDone:heats.length&&heats.every(h=>h.status==='done')};
+}
+
+function needFin(st,line,n){if(line==null||!st)return null;for(let f=n;f>=1;f--)if(pts(st,f)>=line-0.001)return f;return 0}
+const nfmt=f=>f==null?'–':f===0?'out':f===1?'win':'top '+f;
+function chip(s){return s==='live'?'<span class="chip live">Live</span>':s==='done'?'<span class="chip done">Final</span>':'<span class="chip up">Up next</span>'}
+
+function renderClasses(){
+ const liveCls=new Set(RACES.filter(r=>r.status==='live').map(r=>r.cls));
+ $('clsSel').closest('.pick').classList.toggle('on',liveCls.has(cls));
+ $('clsSel').innerHTML=CLASSES.filter(c=>c.k!=='ly'||showTest).map(c=>`<option value="${c.k}"${c.k===cls?' selected':''}>${esc(innerWidth<520?c.short:c.name)}</option>`).join('');
+}
+
+function renderNow(){
+ const cur=RACES.find(r=>r.id===META.cur)||RACES.find(r=>r.status==='live');
+ if(!cur){$('now').hidden=true;return}
+ $('now').hidden=false;
+ const C=CK[cur.cls];const M=compute(cur.cls);const byCar=new Map(M.all.map(d=>[d.car,d]));
+ const fl=cur.flag?`<span class="flag ${esc(cur.flag)}">${esc(cur.flag[0].toUpperCase()+cur.flag.slice(1))}</span>`:'';
+ $('nowName').textContent=`${C?C.name:''} · ${raceLabel(cur)}`;
+ $('nowSub').innerHTML=`${fl}${cur.status==='done'?'Final':cur.lap?`Lap ${cur.lap}${cur.laps?' of '+cur.laps:''}`:'Lining up'} · Race ${cur.num}`;
+ const rows=(cur.rows||[]).slice().sort((a,b)=>(a.pos??99)-(b.pos??99)||(a.start??99)-(b.start??99));
+ const pointsRace=cur.kind!=='main';
+ const anyPos=(cur.rows||[]).some(x=>x.pos);
+ const CE=cutEst(M),NE={q:CE.q.est,i:CE.i.est},nRows=(cur.rows||[]).length||10;
+ const need=(st,line)=>needFin(st,line,nRows);
+ const head=pointsRace&&!anyPos?`<div class="hd"><span>St</span><span>Car</span><span>Driver</span><span>${cur.kind==='heat'?'Need · Q':''}</span><span>${cur.kind==='heat'?'Inv':''}</span></div>`:pointsRace?`<div class="hd"><span>P</span><span>Car</span><span>Driver</span><span>Pts</span><span>${cur.kind==='qual'?'Total':CE.final?'Rank':'Proj'}</span></div>`:`<div class="hd"><span>P</span><span>Car</span><span>Driver</span><span>Start</span><span></span></div>`;
+ $('nowRun').innerHTML=head+rows.map(x=>{const d=byCar.get(x.car)||{};const p=x.pos?pts(x.start,x.pos):null;
+  const right=cur.kind==='qual'?`<b>${fmt(d.total)}</b> <span class="rk">(${d.crank??'–'})</span>`:cur.kind==='heat'?(CE.final?`<span class="rk ${d.hrank&&d.hrank<=C.inv?'i':d.hrank&&d.hrank<=C.toQ?'q':''}">${d.hrank?'#'+d.hrank:'–'}</span>`:`<span class="rk ${p!=null&&NE.i!=null&&p>=NE.i?'i':p!=null&&NE.q!=null&&p>=NE.q?'q':''}">${p==null||NE.q==null?'–':NE.i!=null&&p>=NE.i?'INV':p>=NE.q?'QUAL':'out'}</span>`):'';
+  if(pointsRace&&!x.pos){const nq=need(x.start,NE.q),ni=need(x.start,NE.i);return `<div><span class="pos">${x.start??'–'}</span><b>${esc(x.car)}</b><span>${esc(ln(x.driver))}</span><span class="rk q">${cur.kind==='heat'?nfmt(nq):''}</span><span class="rk i">${cur.kind==='heat'?nfmt(ni):''}</span></div>`}
+  return pointsRace?`<div><span class="pos">${x.pos??'–'}</span><b>${esc(x.car)}</b><span>${esc(ln(x.driver))}</span><span>${fmt(p)} <span class="rk">${x.start??'–'}→${x.pos??'–'}</span></span><span>${right}</span></div>`
+  :`<div><span>${x.pos??'–'}</span><b>${esc(x.car)}</b><span>${esc(ln(x.driver))}</span><span>${x.start??'–'}</span><span></span></div>`}).join('');
+ $('nowOpen').onclick=()=>{if(cur.cls!==cls){cls=cur.cls;saveCls()}sel=cur.id;setTab('ra');render();setTimeout(()=>{const el=$('detail');if(el){const y=el.getBoundingClientRect().top+scrollY-12;scrollTo({top:y,behavior:'smooth'})}},50)};
+}
+
+function listHtml(arr,kind){if(!arr.length)return '<p class="empty">Not posted yet.</p>';
+ return `<div class="tiles${kind==='main'?' wide':''}">`+arr.map(r=>{const lab=r.kind==='main'?esc(r.name||'Main'):(r.kind==='heat'?'H':'Q')+esc(String(r.name||'').replace(/\D+/g,'')||'');
+ return `<button class="ev ${r.status==='live'?'live':r.status==='done'?'done':''}" data-id="${esc(r.id)}" aria-current="${r.id===sel}" aria-label="${esc(raceLabel(r))}, race ${r.num}, ${r.status==='done'?'final':r.status==='live'?'live':'lineup'}"><b>${lab}</b><small>Race ${r.num}</small></button>`}).join('')+'</div>'}
+
+let rq='';
+function renderHits(M){
+ const f=rq.trim().toLowerCase();const el=$('rHits');
+ if(!f){el.innerHTML='';return new Set()}
+ const all=[...M.heats,...M.quals,...M.mains];const hits=[],ids=new Set();
+ for(const r of all)for(const x of r.rows||[]){const c=String(x.car).toLowerCase(),d=String(x.driver||'').toLowerCase();
+  if(c===f||c.startsWith(f)||d.includes(f)){hits.push({r,x});ids.add(r.id)}}
+ hits.sort((a,b)=>(String(a.x.car).toLowerCase()===f?0:1)-(String(b.x.car).toLowerCase()===f?0:1)||kindOrder[a.r.kind]-kindOrder[b.r.kind]||a.r.num-b.r.num);
+ el.innerHTML=hits.length?`<div class="hits">${hits.slice(0,12).map(({r,x})=>`<button class="hit" data-id="${esc(r.id)}" data-car="${esc(x.car)}"><b>${esc(x.car)}</b><span class="dn2">${esc(x.driver)}<small>${esc(raceLabel(r))} · Race ${r.num} · ${x.pos?'finished '+x.pos+' from '+x.start:'starts '+(x.start??'–')}</small></span><span class="go">Open →</span></button>`).join('')}</div>`:'<p class="empty">No car or driver found in this class.</p>';
+ return ids}
+let hiCar=null;
+function renderRaces(M){
+ const mids=renderHits(M);
+ $('lHeat').innerHTML=listHtml(M.heats,'heat');$('lQual').innerHTML=listHtml(M.quals.sort((a,b)=>a.num-b.num),'qual');$('lMain').innerHTML=listHtml(M.mains,'main');
+ document.querySelectorAll('#vRa .ev').forEach(b=>b.classList.toggle('match',mids.has(b.dataset.id)));
+ const cnt=a=>a.length?`${a.filter(x=>x.status==='done').length} of ${a.length} final`:'';$('cHeat').textContent=cnt(M.heats);$('cQual').textContent=cnt(M.quals);$('cMain').textContent=cnt(M.mains);
+ const r=RACES.find(x=>x.id===sel&&x.cls===cls);
+ if(!r){$('detail').hidden=true;return}
+ $('detail').hidden=false;$('dName').textContent=raceLabel(r);
+ const byCar=new Map(M.all.map(d=>[d.car,d]));
+ $('dSub').textContent=`${M.C.name} · Race ${r.num}${r.laps?' · '+r.laps+' laps':''} · ${r.status==='done'?'Final':r.status==='live'?'Running now':'Lineup'}`;
+ const rows=(r.rows||[]).slice().sort((a,b)=>(a.pos??99)-(b.pos??99)||(a.start??99)-(b.start??99));
+ if(r.kind==='main'){$('dHead').innerHTML='<tr><th>Fin</th><th>Car</th><th>Driver</th><th class="n">Start</th></tr>';
+  $('dBody').innerHTML=rows.map(x=>`<tr><td><span class="rkp">${x.pos??'–'}</span></td><td><b class="car">${esc(x.car)}</b></td><td>${esc(x.driver)}</td><td class="n">${x.start??'–'}</td></tr>`).join('');return}
+ if(r.kind==='heat'&&r.status!=='done'){const E=cutEst(M),n=(r.rows||[]).length||10;
+  $('dHead').innerHTML='<tr><th>St</th><th>Car</th><th>Driver</th><th class="n">Make qual</th><th class="n">Make invert</th></tr>';
+  $('dBody').innerHTML=(r.rows||[]).slice().sort((a,b)=>(a.start??99)-(b.start??99)).map(x=>{const q=needFin(x.start,E.q.est,n),i=needFin(x.start,E.i.est,n);
+   return `<tr class="${x.car===hiCar?'me':''}"><td><span class="rkp">${x.start??'–'}</span></td><td><b class="car">${esc(x.car)}</b></td><td>${esc(x.driver)}</td><td class="n"><span class="need q">${nfmt(q)}</span></td><td class="n"><span class="need i ${i===0?'out':''}">${nfmt(i)}</span></td></tr>`}).join('')+`<tr><td colspan="5" class="needft">Worst finish that still clears tonight's estimated lines (~${E.q.est!=null?Math.round(E.q.est*2)/2:'–'} to qualify, ~${E.i.est!=null?Math.round(E.i.est*2)/2:'–'} for the invert).</td></tr>`;return}
+ $('dHead').innerHTML=`<tr><th>${r.status==='up'?'St':'Fin'}</th><th>Car</th><th>Driver</th><th class="n">Start</th><th class="n">Pts</th><th class="n">${r.kind==='qual'?'Total (rk)':'Rank'}</th></tr>`;
+ $('dBody').innerHTML=rows.map(x=>{const d=byCar.get(x.car)||{};return `<tr class="${x.car===hiCar?'me':''}"><td><span class="rkp">${x.pos??x.start??'–'}</span></td><td><b class="car">${esc(x.car)}</b></td><td>${esc(x.driver)}</td><td class="n">${x.start??'–'}</td><td class="n pts">${fmt(x.pos?pts(x.start,x.pos):null)}</td><td class="n">${r.kind==='qual'?fmt(d.total)+' ('+(d.crank??'–')+')':(d.hrank?'#'+d.hrank:'–')}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">No cars yet.</td></tr>';
+}
+
+// Projection: blend history (by share of field) with tonight's finished heats. Tonight's weight = cars done / (cars done + 50).
+function curveAt(arr,p){const x=Math.max(0,Math.min(1,p))*(arr.length-1),a=Math.floor(x),b=Math.min(arr.length-1,a+1);return arr[a]+(arr[b]-arr[a])*(x-a)}
+function cutEst(M){
+ const C=M.C,H=M.heats,done=H.filter(h=>h.status==='done');
+ const N=H.reduce((a,h)=>a+(h.rows||[]).length,0)||C.field||1;
+ const dc=M.all.filter(d=>d.hs==='done'&&d.heat!=null).map(d=>d.heat).sort((a,b)=>b-a);
+ const final=H.length>0&&done.length===H.length;
+ const liveOk=dc.length>=20,lw=final?1:dc.length/(dc.length+50);
+ const hist=C.hist||null;
+ const liveAt=p=>dc[Math.min(dc.length-1,Math.max(0,Math.round(p*dc.length)-1))];
+ const val=p=>{if(final)return liveAt(p);const h=hist?curveAt(hist,p):null,l=liveOk?liveAt(p):null;if(h!=null&&l!=null)return h*(1-lw)+l*lw;return l??h};
+ const has=!!hist||liveOk;
+ const at=r=>has?val(r/N):null;
+ const one=r=>({est:at(r),prior:hist&&!final?curveAt(hist,r/N):null,live:liveOk&&!final?liveAt(r/N):null});
+ // projected finishing rank for a points total
+ const projRank=v=>{if(!has)return null;let lo=0,hi=1;for(let k=0;k<30;k++){const m=(lo+hi)/2;if(val(m)>v)lo=m;else hi=m}return Math.max(1,Math.round(hi*N))};
+ // Top N after qualifiers (A main lock): history, blended with finished qualifiers.
+ const Q=M.quals,qd=Q.filter(q=>q.status==='done');const qf=Q.length>0&&qd.length===Q.length;
+ const doneQ=M.all.filter(d=>d.qs==='done'&&d.qual!=null).map(d=>d.total).sort((a,b)=>b-a);
+ let lockLive=null;if(doneQ.length>=16){const k=Math.max(1,Math.round(C.aLock/C.toQ*doneQ.length));lockLive=doneQ[Math.min(k,doneQ.length)-1]}
+ const lockFinal=qf?(M.crank[C.aLock-1]?.total??null):null;
+ const lw2=doneQ.length/(doneQ.length+48);
+ const lock={est:qf?lockFinal:(C.lockHist!=null&&lockLive!=null?C.lockHist*(1-lw2)+lockLive*lw2:(lockLive??C.lockHist??null)),prior:qf?null:C.lockHist??null,live:qf?null:lockLive,final:qf,w:Q.length?qd.length/Q.length:0,done:qd.length,total:Q.length};
+ return {lock,N,w:H.length?done.length/H.length:0,done:done.length,total:H.length,final,q:one(C.toQ),i:one(C.inv),projRank,hasHist:!!hist,note:C.histNote,has,bandLine:b=>at(b)}
+}
+function renderCuts(M){
+ const C=M.C,E=cutEst(M);
+ if(!E.has&&C.lockHist==null){$('cuts').innerHTML=`<div class="card cutc q" style="grid-column:1/-1"><div class="eyebrow">Points needed</div><p style="margin-top:6px">Estimates show up after a few heats are in.</p></div>`;return}
+ const f=v=>v==null?'–':(Math.round(v*2)/2).toString();
+ const sub=(x,fin)=>fin?'Final':`${x.prior!=null?'History '+f(x.prior):''}${x.prior!=null&&x.live!=null?' · ':''}${x.live!=null?'Tonight '+f(x.live):''}`;
+ const card=(cl,title,x,fin,w)=>`<div class="card cutc ${cl}"><div class="eyebrow">${title}</div><div class="big">${fin?'':'~'}${f(x.est)}</div><div class="meter"><i style="width:${Math.round(w*100)}%"></i></div><p>${sub(x,fin)}</p></div>`;
+ const hf=E.final;
+ $('cuts').innerHTML=card('i',`Qual Invert<small>top ${C.inv} heat pts</small>`,E.i,hf,E.w)+card('q',`Qualifier<small>top ${C.toQ} heat pts</small>`,E.q,hf,E.w)+card('l',`Top ${C.aLock}<small>A main · heat + qual</small>`,E.lock,E.lock.final,E.lock.w)
+  +`<p class="cutsnote">${E.lock.final?'Heats and qualifiers final.':`${hf?'Heats final. ':E.total?`${E.done} of ${E.total} heats in. `:'Lineups not posted yet. '}${E.lock.total?`${E.lock.done} of ${E.lock.total} qualifiers in. `:''}Estimated from ${C.histNote||'tonight'}${C.field&&!E.total?` with ~${C.field} cars entered`:''}, leaning on tonight's results as they come in.`}</p>`;
+}
+function paceFn(M,E){const C=M.C,eQ=E.q.est,eI=E.i.est,MG=3;return d=>{if(d.heat==null||eQ==null)return null;const v=d.heat;
+  if(eI!=null&&v>=eI+MG)return {c:'il',t:'Qual Invert - Lock'};
+  if(eI!=null&&v>=eI-MG)return {c:'ib',t:'Qual Invert - Bubble'};
+  if(v>=eQ+MG)return {c:'ql',t:'Qual - Lock'};
+  if(v>=eQ-MG)return {c:'qb',t:'Qual - Bubble'};
+  const r=E.projRank(v);const b=C.bands.find(b=>r>=b[0]&&r<=b[1])||C.bands[C.bands.length-1];
+  return {c:'m',t:`${b[2]} main`,r}}}
+const paceTag=pc=>pc?`<span class="tag ${pc.c==='il'?'A':pc.c==='ib'?'AB':pc.c==='ql'?'Q':pc.c==='qb'?'W':''}">${pc.t}${pc.r?` · ~${pc.r}th`:''}</span>`:'';
+const bandTag=d=>d.band?`<span class="tag ${d.band}">${d.band==='Q'?'Q'+d.pq+' · st '+d.pqs:d.band==='A'?'A main':d.band==='B'?'B main':d.band+' main'}</span>`:'';
+const needPills=(st,E,n)=>{const a=needFin(st,E.q.est,n),b=needFin(st,E.i.est,n);return `<span class="needs"><span class="need q">Q ${nfmt(a)}</span><span class="need i ${b===0?'out':''}">Inv ${nfmt(b)}</span></span>`};
+function renderMine(M){
+ const el=$('mine'),cars=getMine(),ds=cars.map(c=>M.all.find(x=>x.car===c)).filter(Boolean);
+ if(!ds.length){el.innerHTML=M.all.length?'<div class="card mine hint">★ Tap any car below to pin it here. Pin as many as you want.</div>':'';return}
+ const E=cutEst(M),early=!M.qStarted&&!E.final,pf=paceFn(M,E);
+ el.innerHTML=ds.map(d=>{let line,extra;
+  if(M.qStarted&&d.crank){line=`${fmt(d.total)} pts · #${d.crank} after qualifiers`;extra=bandTag(d)}
+  else if(d.heat!=null){line=`${fmt(d.heat)} pts · ${d.hst??'–'} to ${d.hpos??'–'} in ${d.hname}${d.hs==='live'?' · live':''}${!early&&d.hrank?' · #'+d.hrank:''}`;extra=early?paceTag(pf(d)):bandTag(d)}
+  else{const h=M.heats.find(h=>h.num===d.hnum);line=`${d.hname||'Heat'} · starts ${d.hst??'–'}`;extra=needPills(d.hst,E,(h&&h.rows||[]).length||10)}
+  return `<div class="card mine${ds.length>1?' multi':''}"><span class="mc">${esc(d.car)}</span><span class="mi"><b>${esc(d.driver)}</b><span class="ml">${esc(line)}</span>${extra}</span><button class="mx" data-car="${esc(d.car)}" aria-label="Unpin ${esc(d.car)}">×</button></div>`}).join('');
+}
+const shortName=n=>String(n||'').replace(/^Heat\s*/i,'H').replace(/^Qualifier\s*/i,'Q');
+function renderPoints(M){
+ const C=M.C;const f=q.trim().toLowerCase();
+ const E=cutEst(M);const early=!M.qStarted&&!E.final;const pace=paceFn(M,E);
+ const hn=new Map(M.heats.map(h=>[h.num,(h.rows||[]).length||10]));const mine=new Set(getMine());
+ let list;
+ if(M.qStarted){
+  list=M.crank.concat(M.all.filter(d=>!d.crank&&d.hrank));
+  $('cutnote').innerHTML=`Heat + qualifier points. Top ${C.aLock} lock into Saturday's A main. ${C.aLock+1}–${C.toQ} go to the B mains.<small>Ties go to the better heat points rank. Cars that missed the qualifiers keep their heat rank and alphabet main.</small>`;
+  $('pHead').innerHTML='<tr><th>Rk</th><th>Car</th><th>Driver</th><th class="n">Heat</th><th class="n">Qual</th><th class="n">Total</th><th>Goes to</th></tr>';
+ }else{
+  list=early?M.all:M.all.filter(d=>d.hrank);
+  $('cutnote').innerHTML=early?`Heat points so far, checked against the estimated lines above. <b>Lock</b> = 3+ points clear of the line. <b>Bubble</b> = within 3 points either side. Everyone else gets a projected finishing rank and the alphabet main it lands in.<small>Projections blend past Shootouts with tonight's finished heats. Qualifier and starting spots show once every heat is final. Ties go to the earlier heat race.</small>`:`Heat passing points. Top ${C.toQ} make the qualifiers.${C.bands.map(b=>` ${b[0]}${b[1]<1e8?'–'+b[1]:'+'}: ${b[2]} mains.`).join('')}<small>Ties go to the earlier heat race. The tag shows projected qualifier and starting spot (top ${C.inv} inverted).</small>`;
+  $('pHead').innerHTML=early?'<tr><th>Rk</th><th>Car</th><th>Driver · projected</th><th class="n">Heat pts / needs</th></tr>':'<tr><th>Rk</th><th>Car</th><th>Driver</th><th class="n">Heat pts</th><th>Goes to</th></tr>';
+ }
+ const cutAt=M.qStarted?C.aLock:C.toQ;
+ const rows=list.filter(d=>!onlyQ||(M.qStarted?d.crank:early?(pace(d)||{c:'m'}).c!=='m':d.hrank&&d.hrank<=C.toQ)).filter(d=>!f||String(d.car).toLowerCase()===f||String(d.driver).toLowerCase().includes(f)||String(d.car).toLowerCase().includes(f));
+ $('pBody').innerHTML=rows.slice(0,800).map(d=>{
+  const rk=M.qStarted?(d.crank??d.hrank):d.hrank;
+  const pc=early?pace(d):null;
+  const cl=early?[pc&&(pc.c==='il'||pc.c==='ib')?'inv':pc&&(pc.c==='ql'||pc.c==='qb')?'q':'',f?'f':''].join(' '):[(M.qStarted?d.crank&&d.crank<=C.aLock:false)?'a':'',(!M.qStarted&&d.hrank<=C.inv)?'inv':'',(!M.qStarted&&d.hrank===C.inv&&!f&&!onlyQ)?'invcut':'',(!M.qStarted&&d.hrank<=C.toQ)?'q':'',rk===cutAt&&(M.qStarted?d.crank:true)?'cut':'',f?'f':''].join(' ');
+  const me=mine.has(d.car)?' me':'',dc=` data-car="${esc(d.car)}"`;
+  if(early&&d.heat==null)return `<tr class="up${me}${f?' f':''}"${dc}><td><span class="rkp">–</span></td><td><b class="car">${esc(d.car)}</b></td><td><div class="dn">${esc(ln(d.driver))}</div><span class="tag">${esc(shortName(d.hname))} · starts ${d.hst??'–'}${d.hs==='live'?' · on track':''}</span></td><td class="n">${needPills(d.hst,E,hn.get(d.hnum)||10)}</td></tr>`;
+  const tag=early?paceTag(pc):bandTag(d);
+  const hcell=`<span class="pts">${fmt(d.heat)}<small>${esc(shortName(d.hname))}</small></span><span class="sf">${d.hst??'–'}–${d.hpos??'–'}${d.hs==='live'?' · live':''}</span>`;
+  const ilbl=!early&&!M.qStarted&&d.hrank===C.inv&&!f&&!onlyQ?`<tr class="cutlbl"><td colspan="7">Invert line · top ${C.inv}</td></tr>`:'';
+  const lbl=!early&&rk===cutAt&&(M.qStarted?d.crank:true)&&!f&&!onlyQ?`<tr class="cutlbl"><td colspan="7">${M.qStarted?'A main lock line':'Qualifier cut line'}</td></tr>`:'';
+  if(M.qStarted)return `<tr class="${cl}${me}"${dc}><td><span class="rkp">${rk??'–'}</span></td><td><b class="car">${esc(d.car)}</b></td><td>${esc(ln(d.driver))}</td><td class="n">${hcell}</td><td class="n">${d.crank?`<span class="pts">${fmt(d.qual)}<small>${esc(shortName(d.qname))}</small></span>`+`<span class="sf">${d.qst??'–'}–${d.qpos??'–'}${d.qs==='live'?' · live':''}</span>`:''}</td><td class="n pts">${d.crank?fmt(d.total):''}</td><td>${tag}</td></tr>`+ilbl+lbl;
+  if(early)return `<tr class="${cl}${me}"${dc}><td><span class="rkp">${rk}</span></td><td><b class="car">${esc(d.car)}</b></td><td><div class="dn">${esc(ln(d.driver))}</div>${tag}</td><td class="n">${hcell}</td></tr>`;
+  return `<tr class="${cl}${me}"${dc}><td><span class="rkp">${rk}</span></td><td><b class="car">${esc(d.car)}</b></td><td>${esc(ln(d.driver))}</td><td class="n">${hcell}</td><td>${tag}</td></tr>`+ilbl+lbl;
+ }).join('')||`<tr><td colspan="7" class="empty">${list.length?'No match.':'Lineups not posted yet for this class.'}</td></tr>`;
+}
+
+function render(){
+ renderClasses();renderNow();
+ const M=compute(cls);renderRaces(M);renderPoints(M);renderCuts(M);renderMine(M);renderStatus(M);
+}
+function renderStatus(M){M=M||compute(cls);
+ const t=META.updated?new Date(META.updated):null;const ref=Math.max(lastChange,t&&+t||0),anyLive=RACES.some(r=>r.status==='live'),age=ref?Date.now()-ref:0;
+ const stale=anyLive&&age>180000?`<span class="stale">Last update ${Math.round(age/60000)} min ago</span>`:'';
+ $('status').innerHTML=live?`${stale}${anyLive&&!stale?'<span class="pulse"></span>':''}${M.heats.length?`${M.heats.filter(h=>h.status==='done').length} of ${M.heats.length} heats final`:'Lineups not posted yet'}<small> · updated ${t?t.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'–'}${noDb&&!gotDb?' · refresh for latest':''}</small>`:'Waiting for the first heat.';
+}
+function saveCls(){try{localStorage.setItem('ts_cls',cls)}catch(e){}}
+function setTab(t){tab=t;document.body.dataset.tab=t;$('vRa').hidden=t!=='ra';$('vPt').hidden=t!=='pt';$('tRa').setAttribute('aria-pressed',t==='ra');$('tPt').setAttribute('aria-pressed',t==='pt')}
+$('tRa').onclick=()=>{setTab('ra');try{history.replaceState(null,'',sel?'#'+sel:'#races')}catch(e){}};
+$('tPt').onclick=()=>{setTab('pt');try{history.replaceState(null,'','#points')}catch(e){};scrollTo(0,0)};
+$('clsSel').onchange=e=>{cls=e.target.value;sel=null;saveCls();render()};
+$('rfind').oninput=e=>{rq=e.target.value;hiCar=null;renderRaces(compute(cls))};
+document.addEventListener('click',e=>{const b=e.target.closest('.ev,.hit');if(!b)return;sel=b.dataset.id;hiCar=b.dataset.car||hiCar;try{history.replaceState(null,'','#'+sel)}catch(x){}render();const el=$('detail');if(el&&!el.hidden){const y=el.getBoundingClientRect().top+scrollY-12;scrollTo({top:y,behavior:'smooth'})}});
+$('pBody').addEventListener('click',e=>{const tr=e.target.closest('tr[data-car]');if(!tr)return;toggleMine(tr.dataset.car);const M=compute(cls);renderPoints(M);renderMine(M)});
+$('mine').addEventListener('click',e=>{const b=e.target.closest('.mx');if(!b)return;toggleMine(b.dataset.car);const M=compute(cls);renderPoints(M);renderMine(M)});
+{let n=0,t0=0;document.querySelector('header .eyebrow').addEventListener('click',()=>{const now=Date.now();n=now-t0<600?n+1:1;t0=now;if(n>=5){n=0;showTest=!showTest;try{localStorage.setItem('ts_test',showTest?'1':'0')}catch(e){}if(!showTest&&cls==='ly')cls='wo';render()}})}
+setInterval(()=>renderStatus(),30000);
+$('find').oninput=e=>{q=e.target.value;renderPoints(compute(cls))};
+$('onlyQ').onclick=()=>{onlyQ=!onlyQ;$('onlyQ').setAttribute('aria-pressed',onlyQ);renderPoints(compute(cls))};
+if(sel){const r0=null}
+setTab(tab);render();
+
+// Standalone site: poll data.json next to the page.
+let pollSig='';
+async function pollOnce(){try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();if(t===pollSig){gotDb=true;return}pollSig=t;const j=JSON.parse(t);if(!j||!j.races)return;RACES=j.races;META=j.meta||{};if(gotDb)lastChange=Date.now();live=true;gotDb=true;render()}catch(e){}}
+function startPoll(){if(!/github\.io$|^localhost$/.test(location.hostname)&&!window.DATA_POLL)return;pollOnce();setInterval(pollOnce,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollOnce()})}
+(async()=>{
+ let db=null;
+ try{db=await window.claude?.use?.('db')}catch(e){}
+ if(!db){noDb=true;if(!SEED)$('status').textContent='Results will show here once racing starts.';else renderStatus();startPoll();return}
+ try{
+  db.doc('meta/event').onSnapshot(s=>{if(s.exists)META=s.data()||{};render()},()=>{noDb=true;renderStatus()});
+  db.collection('races').onSnapshot(s=>{
+   if(!s.docs.length&&RACES.length)return;RACES=s.docs.map(d=>({id:d.id,...d.data()}));if(gotDb)lastChange=Date.now();live=true;gotDb=true;
+   if(sel){const r=RACES.find(x=>x.id===sel);if(r&&r.cls!==cls){cls=r.cls}}
+   render();
+  },()=>{});
+ }catch(e){}
+})();
+}
+</script>
+</body>
+</html>
