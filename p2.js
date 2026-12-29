@@ -1,7 +1,7 @@
 // Shootout live feed v2. Reads the MyRacePass timing viewer and publishes the race on track.
 // Needs window.__WK (write key). Optional: window.__LU = {cls:{car:[heatNum,start]}} lineups, window.__DAY = day tag.
 (()=>{const LU=window.__LU||{};const B='https://shootout-live-default-rtdb.firebaseio.com';const K=window.__WK;const DAY=window.__DAY||'d';
-const SITE='https://estep4817.github.io/shootout/data.json';
+const SITE='https://raw.githubusercontent.com/Estep4817/shootout/main/data.json';
 const CM=[[/restricted/i,'ra'],[/stock\s*non/i,'snw'],[/non.?wing(ed)?\s*outlaw/i,'nwo'],[/winged\s*outlaw/i,'wo'],[/junior/i,'jr'],[/a.?class/i,'ac']];
 const FK='__fin_'+DAY;let FIN={};try{FIN=JSON.parse(localStorage.getItem(FK)||'{}')}catch(e){}
 window.__fin=FIN;const saveFin=()=>{try{localStorage.setItem(FK,JSON.stringify(FIN))}catch(e){}};
