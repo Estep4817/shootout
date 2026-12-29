@@ -6,7 +6,7 @@ const CM=[[/restricted/i,'ra'],[/stock\s*non/i,'snw'],[/non.?wing(ed)?\s*outlaw/
 const FK='__fin_'+DAY;let FIN={};try{FIN=JSON.parse(localStorage.getItem(FK)||'{}')}catch(e){}
 window.__fin=FIN;const saveFin=()=>{try{localStorage.setItem(FK,JSON.stringify(FIN))}catch(e){}};
 const G={};let last='';let baseDone=new Set();let baseAt=0;
-const lastName=n=>{const p=n.replace(/\s+/g,' ').trim().split(' ');if(p.length<2)return p[0]||'';const sfx=/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(p[p.length-1]);return sfx&&p.length>2?p.slice(-2).join(' '):p[p.length-1]};
+const lastName=n=>n.replace(/[;|]/g,' ').replace(/\s+/g,' ').trim();
 window.__snap=()=>{const q=s=>(document.querySelector(s)||{}).textContent||'';
  const title=q('#mrp-race-header .mrp-race-title strong').replace(/\s+/g,' ').trim();const sub=q('#mrp-race-header .mrp-race-title small').replace(/\s+/g,' ').trim();
  const info=q('#mrp-race-header .mrp-race-info strong');const lm=info.match(/(\d+)\s*\/\s*(\d+)/);const lap=lm?+lm[1]:0,laps=lm?+lm[2]:0;

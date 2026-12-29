@@ -1,7 +1,7 @@
 // Run in the MyRacePass /events/<id>/races tab. MIN = {cls: lowest heat number wanted}. Returns lines for day.py results.
 (async()=>{await new Promise(r=>setTimeout(r,3500));const MIN=window.__MIN||{};
 const CM=[[/restricted/i,'ra'],[/stock\s*non/i,'snw'],[/non.?wing(ed)?\s*outlaw/i,'nwo'],[/winged\s*outlaw/i,'wo'],[/junior/i,'jr'],[/a.?class/i,'ac']];
-const ln=n=>{const p=n.replace(/\s+/g,' ').trim().split(' ');if(p.length<2)return p[0]||'';return /^(jr\.?|sr\.?|ii|iii|iv)$/i.test(p[p.length-1])&&p.length>2?p.slice(-2).join(' '):p[p.length-1]};
+const ln=n=>n.replace(/[;|]/g,' ').replace(/\s+/g,' ').trim();
 const t=document.body.innerText;const L=t.split('\n');const out=[];let cur=null,prev='';
 for(const raw of L){const line=raw.trim();if(!line)continue;
  const h=line.match(/RACE\s+(\d+)\s*\|\s*(HEAT|QUALIFIER)\s+(\d+)/i);
