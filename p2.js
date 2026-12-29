@@ -5,7 +5,7 @@ const SITE='https://raw.githubusercontent.com/Estep4817/shootout/main/data.json'
 const CM=[[/restricted/i,'ra'],[/stock\s*non/i,'snw'],[/non.?wing(ed)?\s*outlaw/i,'nwo'],[/winged\s*outlaw/i,'wo'],[/junior/i,'jr'],[/a.?class/i,'ac']];
 const FK='__fin_'+DAY;let FIN={};try{FIN=JSON.parse(localStorage.getItem(FK)||'{}')}catch(e){}
 window.__fin=FIN;const saveFin=()=>{try{localStorage.setItem(FK,JSON.stringify(FIN))}catch(e){}};
-const G={};let last='';let baseDone=new Set();let baseAt=0;
+const G={};const SEEN=window.__seen=window.__seen||{};let last='';let baseDone=new Set();let baseAt=0;
 const lastName=n=>n.replace(/[;|]/g,' ').replace(/\s+/g,' ').trim();
 window.__snap=()=>{const q=s=>(document.querySelector(s)||{}).textContent||'';
  const title=q('#mrp-race-header .mrp-race-title strong').replace(/\s+/g,' ').trim();const sub=q('#mrp-race-header .mrp-race-title small').replace(/\s+/g,' ').trim();
@@ -26,9 +26,11 @@ window.__snap=()=>{const q=s=>(document.querySelector(s)||{}).textContent||'';
  const lu=kind==='h'?LU[cls]:null;const luOk=lu&&rows.filter(r=>lu[r.car]&&lu[r.car][0]===num).length>=Math.min(5,rows.length);
  if(lap===0&&!luOk)G[id]=rows.map(r=>r.car);
  const st={};rows.forEach((r,i)=>{st[r.car]=luOk?(lu[r.car]&&lu[r.car][0]===num?lu[r.car][1]:null):(G[id]?(G[id].indexOf(r.car)+1||null):i+1)});
- // no-shows: a car that never tripped the loop once the race is 2 laps in. Its lane moves up a row, it goes to the tail.
+ // Cars seen crossing the timing loop at any point (rolling laps before green count). A car seen rolling that then never scores a lap is a DNF from its own start spot, not a no-show.
+ const sn=SEEN[id]=SEEN[id]||{};rows.forEach(r=>{if(r.timed)sn[r.car]=1});
+ // no-shows: a car that never tripped the loop at all once the race is 2 laps in. Its lane moves up a row, it goes to the tail.
  let dns=new Set();
- if(lap>=2){const ns=rows.filter(r=>!r.timed&&st[r.car]!=null).sort((x,y)=>st[x.car]-st[y.car]);if(ns.length&&ns.length<=3){dns=new Set(ns.map(r=>r.car));const n=rows.length;
+ if(lap>=2){const ns=rows.filter(r=>!r.timed&&!sn[r.car]&&st[r.car]!=null).sort((x,y)=>st[x.car]-st[y.car]);if(ns.length&&ns.length<=3){dns=new Set(ns.map(r=>r.car));const n=rows.length;
    for(let k=ns.length-1;k>=0;k--){const d=st[ns[k].car];let vac=d;
     rows.forEach(r=>{const s=st[r.car];if(dns.has(r.car)||s==null||s<=d||(s%2)!==(d%2))return;st[r.car]=s-2;if(s>vac)vac=s});
     rows.forEach(r=>{const s=st[r.car];if(dns.has(r.car)||s==null)return;if(s>vac)st[r.car]=s-1});
