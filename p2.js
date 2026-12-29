@@ -49,6 +49,9 @@ const tick=async()=>{try{prune();const s=window.__snap();
  if(s){window.__prev=s;window.__prevAt=Date.now()}
  const cur=s&&!FIN[s.id]&&!baseDone.has(s.id)?s:null;
  const sig=JSON.stringify([cur,Object.keys(FIN)]);if(sig===last&&Date.now()-window.__pubLast<60000)return;last=sig;
- const st=await window.__pub({t:Date.now(),race:cur,fin:FIN});window.__pubN++;window.__pubLast=Date.now();window.__pubErr=st===200?'':'HTTP '+st}catch(e){window.__pubErr=String(e)}};
+ // keep the official-results relay's data (written by another tab) in the message
+ try{const o=await (await fetch(B+'/live/d/off.json',{cache:'no-store'})).json();window.__offKeep=o||null}catch(e){}
+ const msg={t:Date.now(),race:cur,fin:FIN};if(window.__offKeep)msg.off=window.__offKeep;
+ const st=await window.__pub(msg);window.__pubN++;window.__pubLast=Date.now();window.__pubErr=st===200?'':'HTTP '+st}catch(e){window.__pubErr=String(e)}};
 try{window.__pubW&&window.__pubW.terminate();const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(1),2000)'])));w.onmessage=tick;window.__pubW=w;window.__pubMode='worker'}catch(e){window.__pubT=setInterval(tick,2000);window.__pubMode='interval'}
 return 'p2 installed '+window.__pubMode+' day '+DAY})()
