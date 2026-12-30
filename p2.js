@@ -30,7 +30,7 @@ window.__snap=()=>{const q=s=>(document.querySelector(s)||{}).textContent||'';
  const sn=SEEN[id]=SEEN[id]||{};rows.forEach(r=>{if(r.timed)sn[r.car]=1});
  // no-shows: a car that never tripped the loop at all once the race is 2 laps in. Its lane moves up a row, it goes to the tail.
  // A yellow or red before lap 2 usually means a car wrecked on the first lap: it took the green (MRP scores it DNF from its own start), so no lane shift.
- const CA=window.__early=window.__early||{};if(lap===1&&/yellow|red/.test(flag))CA[id]=1; // lap 0 cautions don't count: a car never timed through an aborted start was a scratch (12/30 NWO heat 12)
+ const CA=window.__early=window.__early||{};if((lap===1&&/yellow|red/.test(flag))||(lap===0&&/red/.test(flag)))CA[id]=1; // lap 0 yellows don't count: a car never timed through an aborted start was a scratch (12/30 NWO heat 12)
  let dns=new Set();
  if(lap>=2&&!CA[id]){const ns=rows.filter(r=>!r.timed&&!sn[r.car]&&st[r.car]!=null).sort((x,y)=>st[x.car]-st[y.car]);if(ns.length&&ns.length<=3){dns=new Set(ns.map(r=>r.car));const n=rows.length;
    for(let k=ns.length-1;k>=0;k--){const d=st[ns[k].car];let vac=d;
