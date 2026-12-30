@@ -628,7 +628,9 @@ function compute(c){
  for(const qr of quals)for(const x of qr.rows||[]){const d=get(x.car,x.driver);d.qname=raceLabel(qr);d.qs=qr.status;d.qst=x.start??null;if(qr.status==='up'){d.qual=null;continue}d.qpos=x.pos??null;d.qual=x.pos?pts(x.start,x.pos):(qr.status==='done'?0:null)}
  const all=[...D.values()];
  // heat ranking, tiebreak: earlier heat race number
- all.sort((a,b)=>((b.heat??-1e9)-(a.heat??-1e9))||(a.hnum-b.hnum));
+ // once every qualifier lineup is posted, the posted cars are the ones in, whatever our points say
+ const qAll=all.filter(d=>d.qst!=null).length>=C.toQ,qi=d=>qAll&&d.qst==null?1:0;
+ all.sort((a,b)=>(qi(a)-qi(b))||((b.heat??-1e9)-(a.heat??-1e9))||(a.hnum-b.hnum));
  all.forEach((d,i)=>{d.hrank=d.heat==null?null:i+1});
  const qStarted=quals.some(x=>x.status!=='up');
  const inQ=all.filter(d=>d.hrank&&d.hrank<=C.toQ);
