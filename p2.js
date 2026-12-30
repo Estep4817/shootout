@@ -41,7 +41,7 @@ window.__snap=()=>{const q=s=>(document.querySelector(s)||{}).textContent||'';
     rows.forEach(r=>{const s=st[r.car];if(dns.has(r.car)||s==null)return;if(s>vac)st[r.car]=s-1});
     st[ns[k].car]=n-(ns.length-1-k)}}}
  window.__dns=[...dns];
- const o={id,lap,laps,flag,status:'live',rows:rows.map(r=>[r.car,st[r.car],dns.has(r.car)?null:r.pos,r.name])};if(rm)o.race=+rm[1];return o};
+ const o={id,lap,laps,flag,status:'live',rows:rows.map(r=>[r.car,st[r.car],dns.has(r.car)||r.pos==null?null:r.pos-rows.filter(q=>dns.has(q.car)&&q.pos!=null&&q.pos<r.pos).length,r.name])};if(rm)o.race=+rm[1];return o};
 window.__pub=async d=>{await fetch(B+'/live/k.json',{method:'DELETE'});const r=await fetch(B+'/live.json',{method:'PUT',body:JSON.stringify({k:K,d})});await fetch(B+'/live/k.json',{method:'DELETE'});return r.status};
 // drop finals the site already has as official, so the live message stays small
 const prune=async()=>{if(Date.now()-baseAt<60000)return;baseAt=Date.now();try{const j=await (await fetch(SITE+'?t='+Date.now(),{cache:'no-store'})).json();baseDone=new Set((j.races||[]).filter(r=>r.status==='done').map(r=>r.id));let ch=false;for(const id in FIN)if(baseDone.has(id)){delete FIN[id];ch=true}if(ch)saveFin()}catch(e){}};
