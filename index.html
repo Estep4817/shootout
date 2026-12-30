@@ -978,7 +978,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ev,.hit');if(!b
 $('pBody').addEventListener('click',e=>{const tr=e.target.closest('tr[data-car]');if(!tr)return;toggleMine(tr.dataset.car);const M=compute(cls);renderPoints(M);renderMine(M)});
 $('mine').addEventListener('click',e=>{const b=e.target.closest('.mx');if(!b){const c=e.target.closest('[data-pin]');if(c&&c.dataset.pin){q=c.dataset.pin;$('find').value=q;drvKey=q.trim().toLowerCase();renderPoints(compute(cls));const dv=$('drv');if(dv&&!dv.hidden)dv.scrollIntoView({block:'start',behavior:'smooth'})}return}toggleMine(b.dataset.car);const M=compute(cls);renderPoints(M);renderMine(M)});
 {let n=0,t0=0;document.querySelector('header .eyebrow').addEventListener('click',()=>{const now=Date.now();n=now-t0<600?n+1:1;t0=now;if(n>=5){n=0;showTest=!showTest;try{localStorage.setItem('ts_test',showTest?'1':'0')}catch(e){}if(!showTest&&cls==='ly')cls='wo';render()}})}
+let brkOff=false,LIVE=null;
 function renderNext(){const el=$('nextup'),n=META.next;if(!el)return;const live=RACES.some(r=>r.status==='live');
+ // META.brk: joke bar while live timing is down. Goes away by itself once the live feed carries a race again.
+ if(LIVE&&LIVE.t>(+(META.brk||{}).t||0)&&(LIVE.race||Object.keys(LIVE.fin||{}).length))brkOff=true;
+ if(META.brk&&META.brk.txt&&!brkOff&&!live){el.hidden=false;el.dataset.cls='';el.style.cursor='default';el.innerHTML=`<span class="nt"><b>${esc(META.brk.txt)}</b></span>`;return}
+ el.style.cursor='';
  if(!n||!n.t||Date.now()>=n.t||live){el.hidden=true;return}
  const m=Math.max(1,Math.round((n.t-Date.now())/60000)),h=Math.floor(m/60),mm=m%60;
  el.hidden=false;el.dataset.cls=n.cls||'';
@@ -992,7 +997,7 @@ if(sel){const r0=null}
 setTab(tab);render();
 
 // Standalone site: poll data.json next to the page, plus a live feed for the race on track.
-let pollSig='',baseTxt='',baseUpd=0,LIVE=null,liveSig='';
+let pollSig='',baseTxt='',baseUpd=0,liveSig='';
 // Demo replay: ?demo replays Winged Outlaw heats 25-28 from Dec 28 on a loop. Real grids and finishes; the passes in between are simulated.
 const DEMO=/[?&]demo\b/.test(location.search);
 function startDemo(){const base=JSON.parse(JSON.stringify(SEED.races)),N0=25,N1=28;let h=N0,step=-2;cls='wo';
