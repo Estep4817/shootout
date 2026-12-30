@@ -29,6 +29,8 @@ window.__snap=()=>{const q=s=>(document.querySelector(s)||{}).textContent||'';
  const lu=kind==='h'?LU[cls]:null;const luOk=lu&&rows.filter(r=>lu[r.car]&&lu[r.car][0]===num).length>=Math.min(5,rows.length);
  if(lap===0&&!luOk)G[id]=rows.map(r=>r.car);
  const st={};rows.forEach((r,i)=>{st[r.car]=luOk?(lu[r.car]&&lu[r.car][0]===num?lu[r.car][1]:null):(G[id]?(G[id].indexOf(r.car)+1||null):i+1)});
+ // One car running under a different number than the lineup: it gets the one open start spot.
+ if(luOk){const miss=rows.filter(r=>st[r.car]==null);if(miss.length===1){const used=new Set(Object.values(st));for(let q=1;q<=rows.length;q++)if(!used.has(q)){st[miss[0].car]=q;break}}}
  // Cars seen crossing the timing loop at any point (rolling laps before green count). A car seen rolling that then never scores a lap is a DNF from its own start spot, not a no-show.
  const sn=SEEN[id]=SEEN[id]||{};rows.forEach(r=>{if(r.timed)sn[r.car]=1});
  // no-shows: a car that never tripped the loop at all once the race is 2 laps in. Its lane moves up a row, it goes to the tail.
