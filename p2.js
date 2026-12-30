@@ -32,7 +32,10 @@ window.__snap=()=>{const q=s=>(document.querySelector(s)||{}).textContent||'';
  // A yellow or red before lap 2 usually means a car wrecked on the first lap: it took the green (MRP scores it DNF from its own start), so no lane shift.
  const CA=window.__early=window.__early||{};if((lap===1&&/yellow|red/.test(flag))||(lap===0&&/red/.test(flag)))CA[id]=1; // lap 0 yellows don't count: a car never timed through an aborted start was a scratch (12/30 NWO heat 12)
  let dns=new Set();
- if(lap>=2&&!CA[id]){const ns=rows.filter(r=>!r.timed&&!sn[r.car]&&st[r.car]!=null).sort((x,y)=>st[x.car]-st[y.car]);if(ns.length&&ns.length<=3){dns=new Set(ns.map(r=>r.car));const n=rows.length;
+ if(lap>=2){let ns=rows.filter(r=>!r.timed&&!sn[r.car]&&st[r.car]!=null).sort((x,y)=>st[x.car]-st[y.car]);
+  // After an early caution the front-most untimed car is the wreck; any others were scratches (12/30 NWO heats 3, 6, 7, 13).
+  if(CA[id])ns=ns.slice(1);
+  if(ns.length&&ns.length<=3){dns=new Set(ns.map(r=>r.car));const n=rows.length;
    for(let k=ns.length-1;k>=0;k--){const d=st[ns[k].car];let vac=d;
     rows.forEach(r=>{const s=st[r.car];if(dns.has(r.car)||s==null||s<=d||(s%2)!==(d%2))return;st[r.car]=s-2;if(s>vac)vac=s});
     rows.forEach(r=>{const s=st[r.car];if(dns.has(r.car)||s==null)return;if(s>vac)st[r.car]=s-1});
