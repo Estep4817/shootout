@@ -22,6 +22,9 @@ window.__snap=()=>{const q=s=>(document.querySelector(s)||{}).textContent||'';
  window.__raw={title,sub,info,flag,n:rows.length,cls,kind,num};
  if(!cls||!kind||/test|practice|hot ?lap/i.test(title)||rows.length<3)return null;
  const id=cls+'_'+kind+num;
+ // Same driver listed twice (scorer re-added the car under another number): keep the one being timed, under the lineup's car number.
+ const LN=window.__AL&&window.__AL[id]||{};const nm={};
+ for(let i=0;i<rows.length;i++){const r=rows[i];if(LN[r.car])r.car=LN[r.car];const k=r.name.toLowerCase();if(k&&nm[k]!=null){const j=nm[k];if(r.timed&&!rows[j].timed){r.car=LN[r.car]||rows[j].car;rows[j]=r}rows.splice(i--,1);continue}nm[k]=i}
  // grid: lineup if we have it, else the order the cars sit in before the first lap is scored
  const lu=kind==='h'?LU[cls]:null;const luOk=lu&&rows.filter(r=>lu[r.car]&&lu[r.car][0]===num).length>=Math.min(5,rows.length);
  if(lap===0&&!luOk)G[id]=rows.map(r=>r.car);
