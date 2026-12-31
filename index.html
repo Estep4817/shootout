@@ -654,7 +654,7 @@ function compute(c){
   if(d.hrank==null)continue;
   if(d.hrank<=C.toQ)d.band='Q';else{const b=C.bands.find(b=>d.hrank>=b[0]&&d.hrank<=b[1]);d.band=b?b[2]:null}}
  let crank=[];
- if(qStarted){crank=inQ.slice().sort((a,b)=>(b.total-a.total)||((a.pq??99)-(b.pq??99))||(a.hrank-b.hrank));crank.forEach((d,i)=>{d.crank=i+1;d.band=i<C.aLock?'A':'B'})}
+ if(qStarted){crank=inQ.slice().sort((a,b)=>(b.total-a.total)||((a.pq??99)-(b.pq??99))||((a.qpos??99)-(b.qpos??99))||(a.hrank-b.hrank));crank.forEach((d,i)=>{d.crank=i+1;d.band=i<C.aLock?'A':'B'})}
  return {C,all,heats,quals,mains:R.filter(r=>r.kind==='main').sort((a,b)=>a.num-b.num),qStarted,crank,heatsDone:heats.length>=(((META.exp||{})[c])||1)&&heats.every(h=>h.status==='done')};
 }
 
