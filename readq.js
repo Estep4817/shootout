@@ -3,6 +3,7 @@
 // Prints heats that differ from the site as load.py lines. window.__R keeps everything. Works logged in or out (race numbers only show logged in).
 const HD=/^(?:RACE \d+ \| )?(HEAT|QUALIFIER|Q) ?(\d+)$/i,CM=[[/restricted/i,'ra'],[/stock\s*non/i,'snw'],[/non.?wing(ed)?\s*outlaw/i,'nwo'],[/winged\s*outlaw/i,'wo'],[/junior/i,'jr'],[/a.?class/i,'ac']];
 const T=()=>((document.body||{}).innerText||'').split('\n').map(l=>l.trim());for(let i=0;i<8&&!T().some(l=>HD.test(l));i++)await new Promise(r=>setTimeout(r,2000));
+let n=-1;for(let i=0;i<10;i++){const k=T().join('|').length;if(k===n)break;n=k;await new Promise(r=>setTimeout(r,1000))}
 const R={};let cur=null,prev='';
 for(const l of T()){if(!l)continue;let m=l.match(HD);if(m){const c=CM.find(([re])=>re.test(prev));cur=c?c[1]+(/^h/i.test(m[1])?'_h':'_q')+m[2]:null;if(cur)R[cur]=[];prev=l;continue}prev=l;if((/main|feature/i.test(l)||/^RACE \d+/i.test(l))&&!/\t/.test(l))cur=null;
 m=l.match(/^(?:(\d+)\s*(DNF|DQ)?|(DNS|DQ|DNF))\t+(\d+)\t+(\S+)\t+([^\t]+)/);if(m&&cur)R[cur].push([m[5],+m[4],m[1]?+m[1]:'',m[2]||m[3]||'',m[6].trim()])}
