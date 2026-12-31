@@ -26,7 +26,7 @@ window.__snap=()=>{const q=s=>(document.querySelector(s)||{}).textContent||'';
  const LN=window.__AL&&window.__AL[id]||{};const nm={};
  for(let i=0;i<rows.length;i++){const r=rows[i];if(LN[r.car])r.car=LN[r.car];const k=r.name.toLowerCase();if(k&&nm[k]!=null){const j=nm[k];if(r.timed&&!rows[j].timed){r.car=LN[r.car]||rows[j].car;rows[j]=r}rows.splice(i--,1);continue}nm[k]=i}
  // grid: lineup if we have it, else the order the cars sit in before the first lap is scored
- const lu=kind==='h'?LU[cls]:null;const luOk=lu&&rows.filter(r=>lu[r.car]&&lu[r.car][0]===num).length>=Math.min(5,rows.length);
+ const lu=(kind==='q'?window.__LQ:LU||{})?.[cls]||null;const luOk=lu&&rows.filter(r=>lu[r.car]&&lu[r.car][0]===num).length>=Math.min(5,rows.length);
  if(lap===0&&!luOk)G[id]=rows.map(r=>r.car);
  const st={};rows.forEach((r,i)=>{st[r.car]=luOk?(lu[r.car]&&lu[r.car][0]===num?lu[r.car][1]:null):(G[id]?(G[id].indexOf(r.car)+1||null):i+1)});
  // One car running under a different number than the lineup: it gets the one open start spot.
@@ -52,7 +52,10 @@ window.__pub=async d=>{await fetch(B+'/live/k.json',{method:'DELETE'});const r=a
 const prune=async()=>{if(Date.now()-baseAt<60000)return;baseAt=Date.now();try{const j=await (await fetch(SITE+'?t='+Date.now(),{cache:'no-store'})).json();baseDone=new Set((j.races||[]).filter(r=>r.status==='done').map(r=>r.id));let ch=false;for(const id in FIN)if(baseDone.has(id)){delete FIN[id];ch=true}if(ch)saveFin()}catch(e){}};
 clearInterval(window.__pubT);window.__pubN=0;window.__pubErr='';window.__pubLast=0;
 const fin=P=>{if(P&&P.lap>=1&&!FIN[P.id]&&!baseDone.has(P.id)){FIN[P.id]={lap:Math.min(P.lap,P.laps||P.lap),laps:P.laps,flag:'checkered',rows:P.rows};saveFin()}};
-const tick=async()=>{try{prune();const s=window.__snap();
+let deadPub=0;
+const tick=async()=>{try{if(window.__dead){ // timing got cut off: clear the race off the site once, then go quiet
+  if(deadPub)return;deadPub=1;const st=await window.__pub({t:Date.now(),race:null,fin:FIN});window.__pubErr='timing stopped '+st;return}
+ prune();const s=window.__snap();
  const P=window.__prev;if(P&&(!s||s.id!==P.id)){const r=window.__raw||{};
   // only call it final when timing has clearly moved to another race (not a blank page between loads)
   if(s||(r.title&&r.n>=1)||Date.now()-(window.__prevAt||0)>90000){fin(P);window.__prev=null}}
