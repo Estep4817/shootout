@@ -696,12 +696,12 @@ function renderNow(){
  const CE=cutEst(M),PF=paceFn(M,CE),NE={q:CE.q.est,i:CE.i.est},nRows=(cur.rows||[]).length||10;
  const need=(st,r)=>CE.need(st,r,nRows,cur.num);
  // qualifiers: projected A or B main, with the projected overall spot once every qualifier is in
- const LL=CE.lock.est,LD=cur.kind==='qual'&&LL!=null&&!CE.lock.final?qLadder(M,LL):null;
- const ab=d=>{if(LL==null||d.total==null)return '';const k=CE.lock.final?d.crank:LD?ladRank(LD,d.total):null,A=CE.lock.final?d.crank<=C.aLock:d.total>=LL;return `<span class="ab ${A?'a':'b'}"><i>${A?'A':'B'}</i>${k?ordS(k):''}</span>`};
+ const LL=CE.lock.est,LW=CE.lock.need,LD=cur.kind==='qual'&&LL!=null&&!CE.lock.final?qLadder(M,LL):null;
+ const ab=d=>{if(LL==null||d.total==null)return '';const A=CE.lock.final?d.crank<=C.aLock:d.band==='A',k0=CE.lock.final?d.crank:LD?ladRank(LD,d.total):null,k=k0&&(A?Math.min(k0,C.aLock):Math.max(k0,C.aLock+1));return `<span class="ab ${A?'a':'b'}"><i>${A?'A':'B'}</i>${k?ordS(k):''}</span>`};
  const head=pointsRace&&!anyPos?`<div class="hd pre"><span>St</span><span>Car</span><span>Driver</span><span>${cur.kind==='heat'?'Qual':''}</span><span>${cur.kind==='heat'?'Invert':'For A'}</span></div>`:pointsRace?`<div class="hd"><span>P</span><span>Car</span><span>Driver</span><span>Pts</span><span>${cur.kind==='qual'?`Total${CE.lock.final?'':'<em class="pj">(projected)</em>'}`:CE.final?'Rank':'Proj'}</span></div>`:`<div class="hd"><span>P</span><span>Car</span><span>Driver</span><span>Start</span><span></span></div>`;
  $('nowRun').innerHTML=head+rows.map(x=>{const d=byCar.get(x.car)||{};const p=x.pos?pts(x.start,x.pos):null;
   const right=cur.kind==='qual'?`<b>${fmt(d.total)}</b>${ab(d)}`:cur.kind==='heat'?(CE.final?`<span class="rk ${d.hrank&&d.hrank<=C.inv?'i':d.hrank&&d.hrank<=C.toQ?'q':''}">${d.hrank?'#'+d.hrank:'–'}</span>`:(()=>{const pc=p==null?null:PF({heat:p});if(!pc)return '<span class="rk">–</span>';const t=pc.c==='il'?'INV':pc.c==='ql'?'QUAL':pc.c==='m'?pc.t.replace('Main','main'):pc.t.replace('Bubble ','Bub ').replace('Invert','Inv').replace('Qual','Q');const pr=CE.projRank(p)==null?null:Math.max(1,Math.floor(CE.rankFor(p,cur.num)+0.2));return `<span class="rk ${pc.c==='il'||pc.c==='ib'?'i':pc.c==='ql'||pc.c==='qb'?'q':''}">${t}</span>${pr?`<span class="rk pr">(${pr})</span>`:''}`})()):'';
-  if(pointsRace&&!x.pos){const nq=need(x.start,C.toQ),ni=need(x.start,C.inv);return `<div class="prow"><span class="pos">${x.start??'–'}</span><b>${esc(x.car)}</b><span${fitS(x.driver)}>${esc(ln(x.driver))}</span><span class="rk q">${cur.kind==='heat'?nfmt(nq):''}</span><span class="rk i">${cur.kind==='heat'?nfmt(ni):anyPos?'':qnTxt(qNeed(d.heat,x.start,nRows,LL),nRows)}</span></div>`}
+  if(pointsRace&&!x.pos){const nq=need(x.start,C.toQ),ni=need(x.start,C.inv);return `<div class="prow"><span class="pos">${x.start??'–'}</span><b>${esc(x.car)}</b><span${fitS(x.driver)}>${esc(ln(x.driver))}</span><span class="rk q">${cur.kind==='heat'?nfmt(nq):''}</span><span class="rk i">${cur.kind==='heat'?nfmt(ni):anyPos?'':qnTxt(qNeed(d.heat,x.start,nRows,LW),nRows)}</span></div>`}
   return pointsRace?`<div><span class="pos">${x.pos??'–'}</span><b>${esc(x.car)}</b><span${fitS(x.driver)}>${esc(ln(x.driver))}</span><span class="pm"><b class="pv">${fmt(p)}</b><span class="rk">${x.start??'–'}→${x.pos??'–'}</span></span><span>${right}</span></div>`
   :`<div><span>${x.pos??'–'}</span><b>${esc(x.car)}</b><span${fitS(x.driver)}>${esc(ln(x.driver))}</span><span>${x.start??'–'}</span><span></span></div>`}).join('');
 }
@@ -783,26 +783,26 @@ function renderRaces(M){
    return `<div class="gc gtap ${x.car===hiCar?'me':''}" data-card="${esc(x.car)}" role="button" tabindex="0"><span class="gst"></span><span class="gsn">${x.start??''}</span><b class="car">${esc(x.car)}</b><div class="gnm">${esc(ln(x.driver))}</div><div class="gb2">${half('Qual',q)}${half('Invert',i)}</div></div>`};
   let g='';for(let k=0;k<rs.length;k+=2)g+=`<span class="grn">${k/2+1}</span>${cell(rs[k])}${cell(rs[k+1])}`;
   $('dBody').innerHTML=`<tr class="gridrow"><td colspan="5"><div class="glab"><span></span><span>Inside</span><span>Outside</span></div><div class="ggrid">${g}</div></td></tr>`;return}
- if(r.kind==='qual'&&r.status==='up'){const E=cutEst(M),n=(r.rows||[]).length||16,L=E.lock.est;
-  $('dHead').innerHTML='';gHead(`what each car needs to make the Top ${M.C.aLock} (~${L!=null?Math.round(L):'–'} pts)`);
+ if(r.kind==='qual'&&r.status==='up'){const E=cutEst(M),n=(r.rows||[]).length||16,L=E.lock.est,W=E.lock.need;
+  $('dHead').innerHTML='';gHead(`what each car needs to make the Top ${M.C.aLock} (~${fmt(L)} pts)`);
   const cx=cardCar&&(r.rows||[]).find(x=>x.car===cardCar);
-  if(cx){const d=byCar.get(cx.car)||{},A=M.C.aLock,lad=qLadder(M,L),w=qNeed(d.heat,cx.start,n,L),nB=M.C.qn||8;
+  if(cx){const d=byCar.get(cx.car)||{},A=M.C.aLock,lad=qLadder(M,L),w=qNeed(d.heat,cx.start,n,W),nB=M.C.qn||8;
    $('dHead').innerHTML='';$('dHd').classList.add('gh');$('dBr').hidden=false;if(!$('dBr').firstChild){const lg=document.querySelector('#home svg');$('dBr').innerHTML=(lg?lg.outerHTML:'')+'<b>Shootout Passing <i>Points</i></b><span>shootoutpassingpoints.com</span>'}
    $('dEy').hidden=false;$('dEy').textContent=M.C.short+' · '+raceLabel(r)+(rn(r)?' · Race '+rn(r):'');$('dName').textContent=cx.car+'  '+ln(cx.driver);$('dSub').textContent=(r.laps?r.laps+' laps · ':'')+'starts '+ordS(cx.start);
    let rows='',line=false;
-   for(let f=1;f<=n;f++){const q=pts(cx.start,f),t=(d.heat||0)+q,ok=L==null||t>=L;
-    if(!ok&&!line){rows+=`<tr class="cln"><td colspan="4">Top ${A} line · about ${Math.round(L)} points</td><td class="clb">B main start</td></tr>`;line=true}
+   for(let f=1;f<=n;f++){const q=pts(cx.start,f),t=(d.heat||0)+q,ok=L==null||t>=W;
+    if(!ok&&!line){rows+=`<tr class="cln"><td colspan="4">Top ${A} line · about ${fmt(L)} points</td><td class="clb">B main start</td></tr>`;line=true}
     const mv=cx.start-f,rk=lad?ladRank(lad,t):null;
-    const proj=ok?'A main':(rk!=null?`~${ordS(Math.max(1,Math.ceil((Math.max(rk,A+1)-A)/nB)))}`:`B main<small>short ${fmt(Math.ceil((L-t)*2)/2)}</small>`);
+    const proj=ok?'A main':(rk!=null?`~${ordS(Math.max(1,Math.ceil((Math.max(rk,A+1)-A)/nB)))}`:`B main<small>short ${fmt(Math.ceil((W-t)*2)/2)}</small>`);
     rows+=`<tr class="${ok?'in':'out'}${f===cx.start?' cst':''}"><td class="cf">${ordS(f)}</td><td class="cm">${mv>0?'+'+mv:mv===0?'–':mv}</td><td>${fmt(q)}</td><td class="ct">${fmt(t)}</td><td class="cp">${proj}</td></tr>`}
    $('dBody').innerHTML=`<tr class="gridrow cardrow"><td colspan="5"><button class="cback" type="button">‹ Back to lineup</button>
-    <div class="cstats"><div><small>Heat pts</small><b>${fmt(d.heat)}</b></div><div><small>Rank now</small><b>${d.hrank?ordS(d.hrank):'–'}</b></div><div><small>Starts</small><b>${ordS(cx.start)}</b></div><div><small>Top ${A} line</small><b>~${L!=null?Math.round(L):'–'}</b></div></div>
+    <div class="cstats"><div><small>Heat pts</small><b>${fmt(d.heat)}</b></div><div><small>Rank now</small><b>${d.hrank?ordS(d.hrank):'–'}</b></div><div><small>Starts</small><b>${ordS(cx.start)}</b></div><div><small>Top ${A} line</small><b>~${fmt(L)}</b></div></div>
     <div class="cneed ${w===0?'out':''}">To make the Top ${A}: <b>${w===0?'out of reach':w===1?'WIN':ordS(w).toUpperCase()+' or better'}</b></div>
     <h4 class="ch4">What each finish is worth</h4>
     <table class="ctab"><tr><th>Finish</th><th>Spots</th><th>Qual pts</th><th>Total</th><th>Projected</th></tr>${rows}</table></td></tr>`;return}
   const rs=(r.rows||[]).slice().sort((a,b)=>(a.start??99)-(b.start??99));
-  const cell=x=>{if(!x)return '<div class="gc gx"></div>';const d=byCar.get(x.car)||{};const w=qNeed(d.heat,x.start,n,L);
-   return `<div class="gc gtap ${x.car===hiCar?'me':''}" data-card="${esc(x.car)}" role="button" tabindex="0"><span class="gst"></span><span class="gsn">${x.start??''}</span><b class="car">${esc(x.car)}</b><div class="gnm">${esc(ln(x.driver))}</div><div class="ghp"><b>${fmt(d.heat)}</b>pts</div><div class="gbar ${w===0?'out':'in'}"><span class="k">Needs</span><span class="v">${ordW(w)}</span>${w>1?'<span class="s">or better</span>':w===0&&L!=null&&d.heat!=null?'<span class="s">short '+fmt(Math.ceil((L-d.heat-pts(x.start,1))*2)/2)+'</span>':''}</div></div>`};
+  const cell=x=>{if(!x)return '<div class="gc gx"></div>';const d=byCar.get(x.car)||{};const w=qNeed(d.heat,x.start,n,W);
+   return `<div class="gc gtap ${x.car===hiCar?'me':''}" data-card="${esc(x.car)}" role="button" tabindex="0"><span class="gst"></span><span class="gsn">${x.start??''}</span><b class="car">${esc(x.car)}</b><div class="gnm">${esc(ln(x.driver))}</div><div class="ghp"><b>${fmt(d.heat)}</b>pts</div><div class="gbar ${w===0?'out':'in'}"><span class="k">Needs</span><span class="v">${ordW(w)}</span>${w>1?'<span class="s">or better</span>':w===0&&L!=null&&d.heat!=null?'<span class="s">short '+fmt(Math.ceil((W-d.heat-pts(x.start,1))*2)/2)+'</span>':''}</div></div>`};
   let g='';for(let k=0;k<rs.length;k+=2)g+=`<span class="grn">${k/2+1}</span>${cell(rs[k])}${cell(rs[k+1])}`;
   $('dBody').innerHTML=`<tr class="gridrow"><td colspan="5"><div class="glab"><span></span><span>Inside</span><span>Outside</span></div><div class="ggrid">${g}</div></td></tr>`;return}
  $('dHead').innerHTML=`<tr><th>${r.status==='up'?'St':'Fin'}</th><th>Car</th><th>Driver</th><th class="n">Start</th><th class="n">Pts</th><th class="n">${r.kind==='qual'?'Total (rk)':'Rank'}</th></tr>`;
@@ -845,8 +845,14 @@ function cutEst(M){
  let lockLive=null;if(doneQ.length>=16){const k=Math.max(1,Math.round(C.aLock/C.toQ*doneQ.length));lockLive=doneQ[Math.min(k,doneQ.length)-1]}
  const lockFinal=qf?(M.crank[C.aLock-1]?.total??null):null;
  const lw2=doneQ.length/(doneQ.length+48);
- const lock={est:qf?lockFinal:(C.lockHist!=null&&lockLive!=null?C.lockHist*(1-lw2)+lockLive*lw2:(lockLive??C.lockHist??null)),prior:qf?null:C.lockHist??null,live:qf?null:lockLive,final:qf,w:Q.length?qd.length/Q.length:0,done:qd.length,total:Q.length};LOCKE=lock.est;
- if(M.qStarted&&!qf)M.crank.forEach(d=>{d.band=d.qs==='up'?'Q':d.total>=lock.est?'A':'B'});
+ const lock={est:qf?lockFinal:(C.lockHist!=null&&lockLive!=null?C.lockHist*(1-lw2)+lockLive*lw2:(lockLive??C.lockHist??null)),prior:qf?null:C.lockHist??null,live:qf?null:lockLive,final:qf,w:Q.length?qd.length/Q.length:0,done:qd.length,total:Q.length};
+ // Exactly the top 16 (12 Juniors), never more: the line can't sit below the 16th best scored car, whole points until then. Ties go to the earliest qualifier.
+ const inQd=M.crank.filter(d=>d.qs!=='up'&&d.qual!=null),flr=inQd[C.aLock-1]?.total??null;
+ if(!qf&&lock.est!=null){lock.est=Math.round(lock.est);if(flr!=null&&(flr>lock.est||(M.qStarted&&!M.crank.some(d=>d.qs==='up'))))lock.est=flr}
+ const above=inQd.filter(d=>d.total>lock.est).length,tied=inQd.filter(d=>d.total===lock.est),room=flr===lock.est?C.aLock-above:1;
+ // what a car still waiting has to reach: matching the line only works if nobody ahead of it already has that number
+ lock.need=lock.est==null?null:tied.length>=room?lock.est+.25:lock.est;LOCKE=lock.need;
+ if(M.qStarted&&!qf)M.crank.forEach(d=>{d.band=d.qs==='up'?'Q':d.total>lock.est||(tied.includes(d)&&tied.indexOf(d)<room)?'A':'B'});
  return {lock,N,C,need,rankFor,above:v=>rem*tail(v+0.01),tieInfo:r=>{const v=at(r);if(v==null)return null;return {v,gt:cGT(v),eq:cEQ(v)}},w:T?done.length/T:0,done:done.length,total:T,final,q:one(C.toQ),i:one(C.inv),projRank,hasHist:!!hist,note:C.histNote,has,bandLine:b=>at(b)}
 }
 function renderCuts(M){
@@ -896,7 +902,7 @@ function renderDriver(f){const el=$('drv');const tb=document.querySelector('#vPt
  let pick=ms.length===1?ms[0]:ms.find(m=>m.k===drvKey);
  if(!pick){el.hidden=false;if(tb)tb.style.display='';
   el.innerHTML=`<div class="dpick"><small>${ms.length} drivers match. Pick one:</small>${ms.slice(0,14).map(m=>`<button type="button" data-drv="${esc(m.k)}"><b>${esc([...new Set(m.e.map(x=>x.d.car))].join(' / '))}</b> ${esc(m.name)}<span>${m.e.map(x=>esc(x.C.short)).join(' · ')}</span></button>`).join('')}${ms.length>14?'<small>Keep typing to narrow it down.</small>':''}</div>`;LOCKE=keep;return false}
- const secs=pick.e.map(({C,M,d})=>{const E=cutEst(M),L=E.lock.est;const mineR=r=>(r.rows||[]).find(x=>x.car===d.car);
+ const secs=pick.e.map(({C,M,d})=>{const E=cutEst(M),L=E.lock.need;const mineR=r=>(r.rows||[]).find(x=>x.car===d.car);
   const all=[...M.heats,...M.quals,...M.mains];const nxt=all.find(r=>r.status!=='done'&&mineR(r));const done=all.filter(r=>r.status==='done'&&mineR(r));
   let tag='',tc='up',needs='',more='';
   if(nxt){const x=mineR(nxt),n=(nxt.rows||[]).length||10;
@@ -957,10 +963,10 @@ function renderPoints(M){
   const hcell=`<span class="pts">${fmt(d.heat)}<small>${esc(shortName(d.hname))}</small></span><span class="sf">${d.hst??'–'}–${d.hpos??'–'}${d.hs==='live'?' · now':''}</span>`;
   const hq=`<span class="pts">${fmt(d.heat)}<small>${esc(shortName(d.hname))}</small></span><span class="sf">${d.hst??'–'}→${d.hpos??'–'}</span>`;
   // qualifiers: A or B under the total, or what a car still waiting needs
-  const goes=d=>d.qs==='up'&&d.crank&&d.band==='Q'?`<span class="nd">${(w=>w==null?'':w===0?'B main':'for A: '+qnTxt(w,16).replace('must win','win'))(qNeed(d.heat,d.qst,16,E.lock.est))}</span>`:d.band&&d.band!=='Q'?`<span class="ab ${d.band==='A'?'a':'b'}"><i>${d.band}</i>${d.band==='A'||d.band==='B'?'':'main'}</span>`:'';
+  const goes=d=>d.qs==='up'&&d.crank&&d.band==='Q'?`<span class="nd">${(w=>w==null?'':w===0?'B main':'for A: '+qnTxt(w,16).replace('must win','win'))(qNeed(d.heat,d.qst,16,E.lock.need))}</span>`:d.band&&d.band!=='Q'?`<span class="ab ${d.band==='A'?'a':'b'}"><i>${d.band}</i>${d.band==='A'||d.band==='B'?'':'main'}</span>`:'';
   const ilbl=!early&&!M.qStarted&&d.hrank===C.inv&&!f&&!onlyQ?`<tr class="cutlbl" id="cut-i"><td colspan="7">Invert line · top ${C.inv}${tieNote(C.inv)}</td></tr>`:'';
   const mb=!early&&!M.qStarted&&!f&&!onlyQ?C.bands.find((b,k)=>k<C.bands.length-1&&d.hrank===b[1]):null;const mlbl=mb?`<tr class="cutlbl m"><td colspan="7">${mb[2]} main cut</td></tr>`:'';
-  const lbl=!early&&rk===cutAt&&(M.qStarted?d.crank:true)&&!f&&!onlyQ?`<tr class="cutlbl" id="${M.qStarted?'cut-l':'cut-q'}"><td colspan="${M.qStarted?6:7}">${M.qStarted?(E.lock.final?'A main lock line':`A main line · about ${Math.round(E.lock.est)}`):'Qualifier cut line'}${M.qStarted?'':tieNote(C.toQ)}</td></tr>`:'';
+  const lbl=!early&&rk===cutAt&&(M.qStarted?d.crank:true)&&!f&&!onlyQ?`<tr class="cutlbl" id="${M.qStarted?'cut-l':'cut-q'}"><td colspan="${M.qStarted?6:7}">${M.qStarted?(E.lock.final?'A main lock line':`A main line · about ${fmt(E.lock.est)}`):'Qualifier cut line'}${M.qStarted?'':tieNote(C.toQ)}</td></tr>`:'';
   if(M.qStarted)return `<tr class="${cl}${me}"${dc}><td><span class="rkp">${rk??'–'}</span></td><td><b class="car">${esc(d.car)}</b></td><td class="qn">${esc(ln(d.driver))}</td><td class="n">${hq}</td><td class="n">${d.crank?`<span class="pts">${fmt(d.qual)}<small>${esc(shortName(d.qname))}</small></span>`+`<span class="sf">${d.qs==='up'?`starts ${d.qst??'–'}`:`${d.qst??'–'}→${d.qpos??'–'}`}${d.qs==='live'?'<i class="ld" title="right now"></i>':''}</span>`:''}</td><td class="n pts">${d.crank?fmt(d.total):''}${goes(d)}</td></tr>`+ilbl+lbl;
   return `<tr class="${cl}${me}"${dc}><td><span class="rkp">${rk}</span></td><td><b class="car">${esc(d.car)}</b></td><td>${dnH(d.driver)}${tag}${tbTag(d)}${tbE(d)}</td><td class="pv2">${fmt(d.heat)}</td><td class="n hx">${esc(shortName(d.hname))}<span class="sf">${d.hst??'–'}→${d.hpos??'–'}${d.hs==='live'?' · now':''}</span></td></tr>`+ilbl+lbl+mlbl;
  })(d)).join('')||`<tr><td colspan="${M.qStarted?6:7}" class="empty">${list.length?'No match.':'Lineups not posted yet for this class.'}</td></tr>`;
