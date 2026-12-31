@@ -94,6 +94,7 @@ body:not([data-tab=lv]) .now{cursor:pointer}
 body:not([data-tab=lv]) .nowtop{padding:10px 14px;align-items:center}
 .nowgo{flex:none;color:#ff6b66;font-weight:700;font-size:13px;white-space:nowrap}
 .lvempty{margin-top:14px;padding:26px 18px;text-align:center}.lvempty b{display:block;font-size:17px;margin-bottom:4px}.lvempty small{font-size:13.5px;opacity:.75}
+.run .ab{display:flex;justify-content:flex-end;align-items:center;gap:5px;margin-top:3px;font-size:12.5px;font-weight:600;color:#b3bcc9;line-height:1}.run .ab i{font-style:normal;font-weight:800;font-size:12px;min-width:18px;text-align:center;padding:3px 0;border-radius:3px;background:#3a4352;color:#fff}.run .ab.a i{background:var(--red)}.run .ab.a{color:#fff}
 @media(max-width:350px){.run .pm .rk{display:none}.run>div:not(.prow):not(.pre){grid-template-columns:16px 34px minmax(0,1fr) 38px 74px!important;gap:5px!important}}
 #tLv i{display:none;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:2px}
 #tLv.on i{display:inline-block;animation:lvp 1.4s ease-in-out infinite}#tLv.on[aria-pressed=true] i{background:#fff}
@@ -680,16 +681,19 @@ function renderNow(){
  const C=CK[cur.cls];const M=compute(cur.cls);const byCar=new Map(M.all.map(d=>[d.car,d]));
  const fl=cur.flag?`<span class="flag ${esc(cur.flag)}">${esc(cur.flag[0].toUpperCase()+cur.flag.slice(1))}</span>`:'';
  $('nowName').textContent=`${C?C.name:''} ${raceLabel(cur)}${rn(cur)?' - Race '+rn(cur):''}`;
- $('nowSub').innerHTML=`${fl}${cur.status==='done'?'Final':cur.lap?`Lap ${cur.lap}${cur.laps?' of '+cur.laps:''}`:(cur.kind==='heat'?'Lining up · finish needed to make each cut':'Lining up')}`;
+ $('nowSub').innerHTML=`${fl}${cur.status==='done'?'Final':cur.lap?`Lap ${cur.lap}${cur.laps?' of '+cur.laps:''}`:(cur.kind==='heat'?'Lining up · finish needed to make each cut':cur.kind==='qual'?'Lining up · finish needed to make the A main':'Lining up')}`;
  const rows=(cur.rows||[]).slice().sort((a,b)=>(a.pos??99)-(b.pos??99)||(a.start??99)-(b.start??99));
  const pointsRace=cur.kind!=='main';
  const anyPos=(cur.rows||[]).some(x=>x.pos);
  const CE=cutEst(M),PF=paceFn(M,CE),NE={q:CE.q.est,i:CE.i.est},nRows=(cur.rows||[]).length||10;
  const need=(st,r)=>CE.need(st,r,nRows,cur.num);
- const head=pointsRace&&!anyPos?`<div class="hd pre"><span>St</span><span>Car</span><span>Driver</span><span>${cur.kind==='heat'?'Qual':''}</span><span>${cur.kind==='heat'?'Invert':''}</span></div>`:pointsRace?`<div class="hd"><span>P</span><span>Car</span><span>Driver</span><span>Pts</span><span>${cur.kind==='qual'?'Total':CE.final?'Rank':'Proj'}</span></div>`:`<div class="hd"><span>P</span><span>Car</span><span>Driver</span><span>Start</span><span></span></div>`;
+ // qualifiers: projected A or B main, with the projected overall spot once every qualifier is in
+ const LL=CE.lock.est,LD=cur.kind==='qual'&&LL!=null&&!CE.lock.final?qLadder(M,LL):null;
+ const ab=d=>{if(LL==null||d.total==null)return '';const k=CE.lock.final?d.crank:LD?ladRank(LD,d.total):null,A=CE.lock.final?d.crank<=C.aLock:d.total>=LL;return `<span class="ab ${A?'a':'b'}"><i>${A?'A':'B'}</i>${k?ordS(k):''}</span>`};
+ const head=pointsRace&&!anyPos?`<div class="hd pre"><span>St</span><span>Car</span><span>Driver</span><span>${cur.kind==='heat'?'Qual':''}</span><span>${cur.kind==='heat'?'Invert':'For A'}</span></div>`:pointsRace?`<div class="hd"><span>P</span><span>Car</span><span>Driver</span><span>Pts</span><span>${cur.kind==='qual'?'Total':CE.final?'Rank':'Proj'}</span></div>`:`<div class="hd"><span>P</span><span>Car</span><span>Driver</span><span>Start</span><span></span></div>`;
  $('nowRun').innerHTML=head+rows.map(x=>{const d=byCar.get(x.car)||{};const p=x.pos?pts(x.start,x.pos):null;
-  const right=cur.kind==='qual'?`<b>${fmt(d.total)}</b> <span class="rk">(${d.crank??'–'})</span>`:cur.kind==='heat'?(CE.final?`<span class="rk ${d.hrank&&d.hrank<=C.inv?'i':d.hrank&&d.hrank<=C.toQ?'q':''}">${d.hrank?'#'+d.hrank:'–'}</span>`:(()=>{const pc=p==null?null:PF({heat:p});if(!pc)return '<span class="rk">–</span>';const t=pc.c==='il'?'INV':pc.c==='ql'?'QUAL':pc.c==='m'?pc.t.replace('Main','main'):pc.t.replace('Bubble ','Bub ').replace('Invert','Inv').replace('Qual','Q');const pr=CE.projRank(p)==null?null:Math.max(1,Math.floor(CE.rankFor(p,cur.num)+0.2));return `<span class="rk ${pc.c==='il'||pc.c==='ib'?'i':pc.c==='ql'||pc.c==='qb'?'q':''}">${t}</span>${pr?`<span class="rk pr">(${pr})</span>`:''}`})()):'';
-  if(pointsRace&&!x.pos){const nq=need(x.start,C.toQ),ni=need(x.start,C.inv);return `<div class="prow"><span class="pos">${x.start??'–'}</span><b>${esc(x.car)}</b><span${fitS(x.driver)}>${esc(ln(x.driver))}</span><span class="rk q">${cur.kind==='heat'?nfmt(nq):''}</span><span class="rk i">${cur.kind==='heat'?nfmt(ni):''}</span></div>`}
+  const right=cur.kind==='qual'?`<b>${fmt(d.total)}</b>${ab(d)}`:cur.kind==='heat'?(CE.final?`<span class="rk ${d.hrank&&d.hrank<=C.inv?'i':d.hrank&&d.hrank<=C.toQ?'q':''}">${d.hrank?'#'+d.hrank:'–'}</span>`:(()=>{const pc=p==null?null:PF({heat:p});if(!pc)return '<span class="rk">–</span>';const t=pc.c==='il'?'INV':pc.c==='ql'?'QUAL':pc.c==='m'?pc.t.replace('Main','main'):pc.t.replace('Bubble ','Bub ').replace('Invert','Inv').replace('Qual','Q');const pr=CE.projRank(p)==null?null:Math.max(1,Math.floor(CE.rankFor(p,cur.num)+0.2));return `<span class="rk ${pc.c==='il'||pc.c==='ib'?'i':pc.c==='ql'||pc.c==='qb'?'q':''}">${t}</span>${pr?`<span class="rk pr">(${pr})</span>`:''}`})()):'';
+  if(pointsRace&&!x.pos){const nq=need(x.start,C.toQ),ni=need(x.start,C.inv);return `<div class="prow"><span class="pos">${x.start??'–'}</span><b>${esc(x.car)}</b><span${fitS(x.driver)}>${esc(ln(x.driver))}</span><span class="rk q">${cur.kind==='heat'?nfmt(nq):''}</span><span class="rk i">${cur.kind==='heat'?nfmt(ni):anyPos?'':qnTxt(qNeed(d.heat,x.start,nRows,LL),nRows)}</span></div>`}
   return pointsRace?`<div><span class="pos">${x.pos??'–'}</span><b>${esc(x.car)}</b><span${fitS(x.driver)}>${esc(ln(x.driver))}</span><span class="pm"><b class="pv">${fmt(p)}</b><span class="rk">${x.start??'–'}→${x.pos??'–'}</span></span><span>${right}</span></div>`
   :`<div><span>${x.pos??'–'}</span><b>${esc(x.car)}</b><span${fitS(x.driver)}>${esc(ln(x.driver))}</span><span>${x.start??'–'}</span><span></span></div>`}).join('');
 }
