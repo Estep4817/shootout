@@ -988,7 +988,8 @@ $('tCh').onclick=()=>{setTab('ch');try{history.replaceState(null,'','#chart')}ca
 $('home').onclick=()=>{q='';if($('find'))$('find').value='';setTab('pt');try{history.replaceState(null,'',location.pathname+location.search)}catch(e){};render();scrollTo(0,0)};
 $('cuts').onclick=e=>{const c=e.target.closest('[data-go]');if(!c)return;const go=()=>{const el=document.getElementById('cut-'+c.dataset.go)||(c.dataset.go==='l'?document.getElementById('cut-q'):null);if(el){const y=el.getBoundingClientRect().top+scrollY-innerHeight*0.38;scrollTo({top:y,behavior:'smooth'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}};
  if(q||onlyQ){q='';onlyQ=false;if($('find'))$('find').value='';$('onlyQ').setAttribute('aria-pressed','false');render();setTimeout(go,60)}else go()};
-$('tPt').onclick=()=>{setTab('pt');try{history.replaceState(null,'','#points')}catch(e){};scrollTo(0,0)};
+// Points opens on the class that's on the track (or ran last)
+$('tPt').onclick=()=>{const lr=RACES.find(r=>r.id===(META.cur||lastNow||Object.keys((LIVE||{}).fin||{}).pop()));if(lr&&CK[lr.cls]&&lr.cls!==cls){cls=lr.cls;sel=null;cardCar=null;q='';drvKey=null;if($('find'))$('find').value=''}setTab('pt');try{history.replaceState(null,'','#points')}catch(e){};render();scrollTo(0,0)};
 $('clsSel').onchange=e=>{cls=e.target.value;sel=null;saveCls();render()};
 $('rfind').oninput=e=>{rq=e.target.value;hiCar=null;renderRaces(compute(cls))};
 document.addEventListener('click',e=>{const b=e.target.closest('.ev,.hit');if(!b)return;cardCar=null;sel=b.dataset.id;hiCar=b.dataset.car||hiCar;try{history.replaceState(null,'','#'+sel)}catch(x){}render();const el=$('detail');if(el&&!el.hidden){const y=el.getBoundingClientRect().top+scrollY-12;scrollTo({top:y,behavior:'smooth'})}});
