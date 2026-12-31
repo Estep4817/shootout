@@ -1001,8 +1001,8 @@ function brkLeft(){const s=Math.ceil((+(META.brk||{}).at-Date.now())/1000);if(!(
 setInterval(()=>{const c=$('brkC');if(c)c.innerHTML=brkLeft()},1000);
 function renderNext(){const el=$('nextup'),n=META.next;if(!el)return;const live=RACES.some(r=>r.status==='live');
  // META.brk: joke bar while live timing is down. Goes away by itself once the live feed carries a race again.
- if(LIVE&&LIVE.t>(+(META.brk||{}).t||0)&&(LIVE.race||Object.keys(LIVE.fin||{}).length))brkOff=true;
- if(META.brk&&META.brk.txt&&!brkOff&&!live){el.hidden=false;el.dataset.cls='';el.style.cursor='default';el.innerHTML=`<span class="nt"><b>${esc(META.brk.txt)}</b>${+META.brk.at?`<span class="bc" id="brkC">${brkLeft()}</span>`:''}</span>`;return}
+ if(LIVE&&LIVE.t>(+(META.brk||{}).t||0)&&((LIVE.race&&(LIVE.race.lap>0||LIVE.race.flag))||Object.keys(LIVE.fin||{}).length))brkOff=true;
+ if(META.brk&&META.brk.txt&&!brkOff){el.hidden=false;el.dataset.cls='';el.style.cursor='default';el.innerHTML=`<span class="nt"><b>${esc(META.brk.txt)}</b>${+META.brk.at?`<span class="bc" id="brkC">${brkLeft()}</span>`:''}</span>`;return}
  el.style.cursor='';
  if(!n||!n.t||Date.now()>=n.t||live){el.hidden=true;return}
  const m=Math.max(1,Math.round((n.t-Date.now())/60000)),h=Math.floor(m/60),mm=m%60;
