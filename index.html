@@ -94,6 +94,13 @@ body:not([data-tab=lv]) .now{cursor:pointer}
 body:not([data-tab=lv]) .nowtop{padding:10px 14px;align-items:center}
 .nowgo{flex:none;color:#ff6b66;font-weight:700;font-size:13px;white-space:nowrap}
 .lvempty{margin-top:14px;padding:26px 18px;text-align:center}.lvempty b{display:block;font-size:17px;margin-bottom:4px}.lvempty small{font-size:13.5px;opacity:.75}
+.ab{display:flex;justify-content:flex-end;align-items:center;gap:4px;margin-top:3px;font-size:11.5px;font-weight:600;color:var(--mut);line-height:1}.ab i{font-style:normal;font-weight:800;font-size:12px;min-width:18px;text-align:center;padding:3px 0;border-radius:3px;background:#5b6575;color:#fff}.ab.a i{background:var(--red)}
+.nd{display:block;margin-top:2px;font-size:11.5px;font-weight:600;color:var(--green);line-height:1.15;white-space:normal}.ld{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red);margin-left:4px;vertical-align:1px}
+html.bb .qt{table-layout:fixed;width:100%}html.bb .qt th:nth-child(1){width:34px}html.bb .qt th:nth-child(2){width:46px}html.bb .qt th:nth-child(4),html.bb .qt th:nth-child(5){width:64px}html.bb .qt th:nth-child(6){width:66px}
+html.bb .qt .qn{white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+@media(max-width:372px){html.bb .qt th:nth-child(1){width:28px}html.bb .qt th:nth-child(2){width:38px}html.bb .qt th:nth-child(4),html.bb .qt th:nth-child(5){width:50px}html.bb .qt th:nth-child(6){width:56px}html.bb .qt .qn{font-size:13.5px}html.bb .qt .pts small{display:none}html.bb .qt th{letter-spacing:0;font-size:10.5px}html.bb #pBody .qn{padding-left:3px;padding-right:2px}}
+@media(max-width:340px){html.bb .qt .qn{font-size:12px}}
+@media(min-width:700px){html.bb .qt th:nth-child(n+4){width:110px}}
 .run .pj{display:block;font-style:normal;font-size:10.5px;letter-spacing:0;text-transform:none;line-height:1.2}.run .ab{display:flex;justify-content:flex-end;align-items:center;gap:5px;margin-top:3px;font-size:12.5px;font-weight:600;color:#b3bcc9;line-height:1}.run .ab i{font-style:normal;font-weight:800;font-size:12px;min-width:18px;text-align:center;padding:3px 0;border-radius:3px;background:#3a4352;color:#fff}.run .ab.a i{background:var(--red)}.run .ab.a{color:#fff}
 @media(max-width:350px){.run .pm .rk{display:none}.run>div:not(.prow):not(.pre){grid-template-columns:16px 34px minmax(0,1fr) 38px 74px!important;gap:5px!important}}
 #tLv i{display:none;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:2px}
@@ -911,11 +918,11 @@ function renderPoints(M){
  const C=M.C;const f=q.trim().toLowerCase();
  const E=cutEst(M);const early=!M.qStarted&&!E.final;const pace=paceFn(M,E);
  const hn=new Map(M.heats.map(h=>[h.num,(h.rows||[]).length||10]));const mine=new Set(getMine());
- let list;
+ let list;$('pBody').parentElement.classList.toggle('qt',M.qStarted);
  if(M.qStarted){
   list=M.crank.concat(M.all.filter(d=>!d.crank&&d.hrank));
   $('cutnote').innerHTML=`Heat + qualifier points. Top ${C.aLock} lock into Saturday's A main. ${C.aLock+1}–${C.toQ} go to the B mains.<small>Ties go to the better heat points rank. Cars that missed the qualifiers keep their heat rank and alphabet main.</small>`;
-  $('pHead').innerHTML='<tr><th>Rk</th><th>Car</th><th>Driver</th><th class="n">Heat</th><th class="n">Qual</th><th class="n">Total</th><th>Goes to</th></tr>';
+  $('pHead').innerHTML='<tr><th>Rk</th><th>Car</th><th>Driver</th><th class="n">Heat</th><th class="n">Qual</th><th class="n">Total</th></tr>';
  }else{
   list=early?M.all:M.all.filter(d=>d.hrank);
   $('cutnote').innerHTML=early?`Heat points so far, checked against the estimated lines above. <b>Lock</b> = 3+ points clear of the line. <b>Bubble</b> = within 3 points either side. Everyone else gets a projected finishing rank and the alphabet main it lands in.<small>Projections blend past Shootouts with tonight's finished heats. Qualifier and starting spots show once every heat is final. Ties go to the earlier heat race.</small>`:`Heat passing points. Top ${C.toQ} make the qualifiers.${C.bands.map(b=>` ${b[0]}${b[1]<1e8?'–'+b[1]:'+'}: ${b[2]} mains.`).join('')}<small>Ties go to the earlier heat race. The tag shows our projected qualifier and starting spot (top ${C.inv} inverted)${M.quals.length?'':'. The track has not posted official qualifier lineups yet, so treat these as projections'}.</small>`;
@@ -947,12 +954,15 @@ function renderPoints(M){
   if(early&&d.heat==null)return `<tr class="up${me}${f?' f':''}"${dc}><td><span class="rkp">–</span></td><td><b class="car">${esc(d.car)}</b></td><td>${dnH(d.driver)}<span class="tag">${esc(shortName(d.hname))} · starts ${d.hst??'–'}${d.hs==='live'?' · on track':''}</span></td><td class="n" colspan="2">${needPills(d.hst,E,hn.get(d.hnum)||10)}</td></tr>`;
   const tag=early?paceTag(pc):bandTag(d);
   const hcell=`<span class="pts">${fmt(d.heat)}<small>${esc(shortName(d.hname))}</small></span><span class="sf">${d.hst??'–'}–${d.hpos??'–'}${d.hs==='live'?' · live':''}</span>`;
+  const hq=`<span class="pts">${fmt(d.heat)}<small>${esc(shortName(d.hname))}</small></span><span class="sf">${d.hst??'–'}→${d.hpos??'–'}</span>`;
+  // qualifiers: A or B under the total, or what a car still waiting needs
+  const goes=d=>d.qs==='up'&&d.crank&&d.band==='Q'?`<span class="nd">${(w=>w==null?'':w===0?'needs help':'needs '+qnTxt(w,16).replace('must win','win'))(qNeed(d.heat,d.qst,16,E.lock.est))}</span>`:d.band&&d.band!=='Q'?`<span class="ab ${d.band==='A'?'a':'b'}"><i>${d.band}</i>${d.band==='A'||d.band==='B'?'':'main'}</span>`:'';
   const ilbl=!early&&!M.qStarted&&d.hrank===C.inv&&!f&&!onlyQ?`<tr class="cutlbl" id="cut-i"><td colspan="7">Invert line · top ${C.inv}${tieNote(C.inv)}</td></tr>`:'';
   const mb=!early&&!M.qStarted&&!f&&!onlyQ?C.bands.find((b,k)=>k<C.bands.length-1&&d.hrank===b[1]):null;const mlbl=mb?`<tr class="cutlbl m"><td colspan="7">${mb[2]} main cut</td></tr>`:'';
-  const lbl=!early&&rk===cutAt&&(M.qStarted?d.crank:true)&&!f&&!onlyQ?`<tr class="cutlbl" id="${M.qStarted?'cut-l':'cut-q'}"><td colspan="7">${M.qStarted?(E.lock.final?'A main lock line':`A main line · about ${Math.round(E.lock.est)}`):'Qualifier cut line'}${M.qStarted?'':tieNote(C.toQ)}</td></tr>`:'';
-  if(M.qStarted)return `<tr class="${cl}${me}"${dc}><td><span class="rkp">${rk??'–'}</span></td><td><b class="car">${esc(d.car)}</b></td><td>${esc(ln(d.driver))}</td><td class="n">${hcell}</td><td class="n">${d.crank?`<span class="pts">${fmt(d.qual)}<small>${esc(shortName(d.qname))}</small></span>`+`<span class="sf">${d.qst??'–'}–${d.qpos??'–'}${d.qs==='live'?' · live':''}</span>`:''}</td><td class="n pts">${d.crank?fmt(d.total):''}</td><td>${tag}</td></tr>`+ilbl+lbl;
+  const lbl=!early&&rk===cutAt&&(M.qStarted?d.crank:true)&&!f&&!onlyQ?`<tr class="cutlbl" id="${M.qStarted?'cut-l':'cut-q'}"><td colspan="${M.qStarted?6:7}">${M.qStarted?(E.lock.final?'A main lock line':`A main line · about ${Math.round(E.lock.est)}`):'Qualifier cut line'}${M.qStarted?'':tieNote(C.toQ)}</td></tr>`:'';
+  if(M.qStarted)return `<tr class="${cl}${me}"${dc}><td><span class="rkp">${rk??'–'}</span></td><td><b class="car">${esc(d.car)}</b></td><td class="qn">${esc(ln(d.driver))}</td><td class="n">${hq}</td><td class="n">${d.crank?`<span class="pts">${fmt(d.qual)}<small>${esc(shortName(d.qname))}</small></span>`+`<span class="sf">${d.qs==='up'?`starts ${d.qst??'–'}`:`${d.qst??'–'}→${d.qpos??'–'}`}${d.qs==='live'?'<i class="ld" title="live"></i>':''}</span>`:''}</td><td class="n pts">${d.crank?fmt(d.total):''}${goes(d)}</td></tr>`+ilbl+lbl;
   return `<tr class="${cl}${me}"${dc}><td><span class="rkp">${rk}</span></td><td><b class="car">${esc(d.car)}</b></td><td>${dnH(d.driver)}${tag}${tbTag(d)}${tbE(d)}</td><td class="pv2">${fmt(d.heat)}</td><td class="n hx">${esc(shortName(d.hname))}<span class="sf">${d.hst??'–'}→${d.hpos??'–'}${d.hs==='live'?' · live':''}</span></td></tr>`+ilbl+lbl+mlbl;
- })(d)).join('')||`<tr><td colspan="7" class="empty">${list.length?'No match.':'Lineups not posted yet for this class.'}</td></tr>`;
+ })(d)).join('')||`<tr><td colspan="${M.qStarted?6:7}" class="empty">${list.length?'No match.':'Lineups not posted yet for this class.'}</td></tr>`;
  renderDriver(q.trim().toLowerCase());
 }
 
