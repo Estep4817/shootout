@@ -654,7 +654,7 @@ function compute(c){
   if(d.hrank==null)continue;
   if(d.hrank<=C.toQ)d.band='Q';else{const b=C.bands.find(b=>d.hrank>=b[0]&&d.hrank<=b[1]);d.band=b?b[2]:null}}
  let crank=[];
- if(qStarted){crank=inQ.slice().sort((a,b)=>(b.total-a.total)||((a.pq??99)-(b.pq??99))||(a.hrank-b.hrank));crank.forEach((d,i)=>{d.crank=i+1;d.band=i<C.aLock?'A':'B'})}
+ if(qStarted){crank=inQ.slice().sort((a,b)=>(b.total-a.total)||(a.hrank-b.hrank));crank.forEach((d,i)=>{d.crank=i+1;d.band=i<C.aLock?'A':'B'})}
  return {C,all,heats,quals,mains:R.filter(r=>r.kind==='main').sort((a,b)=>a.num-b.num),qStarted,crank,heatsDone:heats.length>=(((META.exp||{})[c])||1)&&heats.every(h=>h.status==='done')};
 }
 
@@ -921,7 +921,7 @@ function renderPoints(M){
  let list;$('pBody').parentElement.classList.toggle('qt',M.qStarted);
  if(M.qStarted){
   list=M.crank.concat(M.all.filter(d=>!d.crank&&d.hrank));
-  $('cutnote').innerHTML=`Heat + qualifier points. Top ${C.aLock} lock into Saturday's A main. ${C.aLock+1}–${C.toQ} go to the B mains.<small>Ties go to the earlier qualifier. Cars that missed the qualifiers keep their heat rank and alphabet main.</small>`;
+  $('cutnote').innerHTML=`Heat + qualifier points. Top ${C.aLock} lock into Saturday's A main. ${C.aLock+1}–${C.toQ} go to the B mains.<small>Ties go to the better heat points rank. Cars that missed the qualifiers keep their heat rank and alphabet main.</small>`;
   $('pHead').innerHTML='<tr><th>Rk</th><th>Car</th><th>Driver</th><th class="n">Heat</th><th class="n">Qual</th><th class="n">Total</th></tr>';
  }else{
   list=early?M.all:M.all.filter(d=>d.hrank);
