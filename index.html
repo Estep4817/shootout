@@ -1019,13 +1019,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ev,.hit');if(!b
 $('pBody').addEventListener('click',e=>{const tr=e.target.closest('tr[data-car]');if(!tr)return;toggleMine(tr.dataset.car);const M=compute(cls);renderPoints(M);renderMine(M)});
 $('mine').addEventListener('click',e=>{const b=e.target.closest('.mx');if(!b){const c=e.target.closest('[data-pin]');if(c&&c.dataset.pin){q=c.dataset.pin;$('find').value=q;drvKey=q.trim().toLowerCase();renderPoints(compute(cls));const dv=$('drv');if(dv&&!dv.hidden)dv.scrollIntoView({block:'start',behavior:'smooth'})}return}toggleMine(b.dataset.car);const M=compute(cls);renderPoints(M);renderMine(M)});
 {let n=0,t0=0;document.querySelector('header .eyebrow').addEventListener('click',()=>{const now=Date.now();n=now-t0<600?n+1:1;t0=now;if(n>=5){n=0;showTest=!showTest;try{localStorage.setItem('ts_test',showTest?'1':'0')}catch(e){}if(!showTest&&cls==='ly')cls='wo';render()}})}
-let brkOff=false,LIVE=null;
+let brkOff=false,brkT,LIVE=null;
 // META.brk.at: go-live time (ms). Counts down in the joke bar, then holds on "Any minute now".
 function brkLeft(){const s=Math.ceil((+(META.brk||{}).at-Date.now())/1000);if(!(s>0))return 'Any minute now';const h=Math.floor(s/3600),p=n=>String(n).padStart(2,'0');return `<i>Back in</i> ${h?h+'h ':''}${h?p(Math.floor(s/60)%60):Math.floor(s/60)}m ${p(s%60)}s`}
 setInterval(()=>{const c=$('brkC');if(c)c.innerHTML=brkLeft()},1000);
 function renderNext(){const el=$('nextup'),n=META.next;if(!el)return;const live=RACES.some(r=>r.status==='live');
  // META.brk: joke bar while live timing is down. Goes away by itself once the live feed carries a race again.
- if(LIVE&&LIVE.t>(+(META.brk||{}).t||0)&&((LIVE.race&&(LIVE.race.lap>0||LIVE.race.flag))||Object.keys(LIVE.fin||{}).length))brkOff=true;
+ // brk.until: race id it waits on, so finals from before the break don't knock it down.
+ const bk=META.brk||{},bu=bk.until;if(brkT!==bk.t){brkT=bk.t;brkOff=false}
+ if((LIVE&&LIVE.t>(+bk.t||0)&&((LIVE.race&&(LIVE.race.lap>0||LIVE.race.flag))||(bu?(LIVE.fin||{})[bu]:Object.keys(LIVE.fin||{}).length)))||(bu&&RACES.some(r=>r.id===bu&&r.status==='done')))brkOff=true;
  if(META.brk&&META.brk.txt&&!brkOff){el.hidden=false;el.dataset.cls='';el.style.cursor='default';el.innerHTML=`<span class="nt"><b>${esc(META.brk.txt)}</b>${+META.brk.at?`<span class="bc" id="brkC">${brkLeft()}</span>`:''}</span>`;return}
  el.style.cursor='';
  if(!n||!n.t||Date.now()>=n.t||live){el.hidden=true;return}
