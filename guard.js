@@ -6,11 +6,12 @@ const HUB=/negotiate|signalr|hub|\/connect|\/start|\/reconnect|\/poll/i;const so
 const strip=u=>u.split('?')[0].slice(0,120);
 const kill=why=>{N.bad++;if(window.__dead)return;window.__dead=why;for(const s of socks){try{s.close()}catch(e){}}try{const c=window.jQuery&&window.jQuery.connection;c&&c.hub&&c.hub.stop&&c.hub.stop()}catch(e){}try{window.stop()}catch(e){}console.log('GUARD stopped: '+why)};
 window.__kill=kill;
-const judge=(u,st)=>{if(st===0||st===401||st===403||st===429||st>=500||(st>=400&&HUB.test(u)))kill('HTTP '+st+' '+strip(u))};
+let miss=0; // the page's own 5 min heartbeat (/relay/ping): quit after 3 misses in a row (Matt, 12/31 5:29 PM; was 1). Refusals still quit right away.
+const judge=(u,st)=>{if(/\/relay\/ping/.test(u)){if(st===0){N.bad++;if(++miss>=3)kill('3 heartbeats in a row with no answer');return}miss=0}if(st===0||st===401||st===403||st===429||st>=500||(st>=400&&HUB.test(u)))kill('HTTP '+st+' '+strip(u))};
 const F=window.fetch.bind(window);
 window.fetch=(u,o)=>{const a=abs(u);if(OURS.test(a)||/^(blob|data):/.test(a))return F(u,o);if(window.__dead){N.blocked++;return new Promise(()=>{})}N.req++;
  let t=/negotiate|\/start/i.test(a)?setTimeout(()=>kill('no answer '+strip(a)),20000):0;
- return F(u,o).then(r=>{clearTimeout(t);judge(a,r.status);return r},e=>{clearTimeout(t);if(!(e&&e.name==='AbortError'))kill('no connection '+strip(a));throw e})};
+ return F(u,o).then(r=>{clearTimeout(t);judge(a,r.status);return r},e=>{clearTimeout(t);if(!(e&&e.name==='AbortError'))/\/relay\/ping/.test(a)?judge(a,0):kill('no connection '+strip(a));throw e})};
 const XO=XMLHttpRequest.prototype.open,XS=XMLHttpRequest.prototype.send;
 XMLHttpRequest.prototype.open=function(m,u){this.__u=abs(u);return XO.apply(this,arguments)};
 XMLHttpRequest.prototype.send=function(){const a=this.__u||'';if(OURS.test(a))return XS.apply(this,arguments);if(window.__dead){N.blocked++;return}N.req++;
