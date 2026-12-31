@@ -95,8 +95,8 @@ body:not([data-tab=lv]) .nowtop{padding:10px 14px;align-items:center}
 .nowgo{flex:none;color:#ff6b66;font-weight:700;font-size:13px;white-space:nowrap}
 .lvempty{margin-top:14px;padding:26px 18px;text-align:center}.lvempty b{display:block;font-size:17px;margin-bottom:4px}.lvempty small{font-size:13.5px;opacity:.75}
 .ab{display:flex;justify-content:flex-end;align-items:center;gap:4px;margin-top:3px;font-size:11.5px;font-weight:600;color:var(--mut);line-height:1}.ab i{font-style:normal;font-weight:800;font-size:12px;min-width:18px;text-align:center;padding:3px 0;border-radius:3px;background:#5b6575;color:#fff}.ab.a i{background:var(--red)}
-.nd{display:block;margin-top:2px;font-size:11.5px;font-weight:600;color:var(--green);line-height:1.15;white-space:normal}.ld{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red);margin-left:4px;vertical-align:1px}
-html.bb .qt{table-layout:fixed;width:100%}html.bb .qt th:nth-child(1){width:34px}html.bb .qt th:nth-child(2){width:46px}html.bb .qt th:nth-child(4),html.bb .qt th:nth-child(5){width:64px}html.bb .qt th:nth-child(6){width:66px}
+.nd{display:block;margin-top:2px;font-size:11.5px;font-weight:600;color:var(--green);line-height:1.15;white-space:normal;letter-spacing:-.01em}.ld{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red);margin-left:4px;vertical-align:1px}
+html.bb .qt{table-layout:fixed;width:100%}html.bb .qt th:nth-child(1){width:34px}html.bb .qt th:nth-child(2){width:46px}html.bb .qt th:nth-child(4),html.bb .qt th:nth-child(5){width:64px}html.bb .qt th:nth-child(6){width:74px}
 html.bb .qt .qn{white-space:normal;overflow-wrap:anywhere;line-height:1.15}
 @media(max-width:372px){html.bb .qt th:nth-child(1){width:28px}html.bb .qt th:nth-child(2){width:38px}html.bb .qt th:nth-child(4),html.bb .qt th:nth-child(5){width:50px}html.bb .qt th:nth-child(6){width:56px}html.bb .qt .qn{font-size:13.5px}html.bb .qt .pts small{display:none}html.bb .qt th{letter-spacing:0;font-size:10.5px}html.bb #pBody .qn{padding-left:3px;padding-right:2px}}
 @media(max-width:340px){html.bb .qt .qn{font-size:12px}}
@@ -956,7 +956,7 @@ function renderPoints(M){
   const hcell=`<span class="pts">${fmt(d.heat)}<small>${esc(shortName(d.hname))}</small></span><span class="sf">${d.hst??'–'}–${d.hpos??'–'}${d.hs==='live'?' · live':''}</span>`;
   const hq=`<span class="pts">${fmt(d.heat)}<small>${esc(shortName(d.hname))}</small></span><span class="sf">${d.hst??'–'}→${d.hpos??'–'}</span>`;
   // qualifiers: A or B under the total, or what a car still waiting needs
-  const goes=d=>d.qs==='up'&&d.crank&&d.band==='Q'?`<span class="nd">${(w=>w==null?'':w===0?'needs help':'needs '+qnTxt(w,16).replace('must win','win'))(qNeed(d.heat,d.qst,16,E.lock.est))}</span>`:d.band&&d.band!=='Q'?`<span class="ab ${d.band==='A'?'a':'b'}"><i>${d.band}</i>${d.band==='A'||d.band==='B'?'':'main'}</span>`:'';
+  const goes=d=>d.qs==='up'&&d.crank&&d.band==='Q'?`<span class="nd">${(w=>w==null?'':w===0?'B main':'for A: '+qnTxt(w,16).replace('must win','win'))(qNeed(d.heat,d.qst,16,E.lock.est))}</span>`:d.band&&d.band!=='Q'?`<span class="ab ${d.band==='A'?'a':'b'}"><i>${d.band}</i>${d.band==='A'||d.band==='B'?'':'main'}</span>`:'';
   const ilbl=!early&&!M.qStarted&&d.hrank===C.inv&&!f&&!onlyQ?`<tr class="cutlbl" id="cut-i"><td colspan="7">Invert line · top ${C.inv}${tieNote(C.inv)}</td></tr>`:'';
   const mb=!early&&!M.qStarted&&!f&&!onlyQ?C.bands.find((b,k)=>k<C.bands.length-1&&d.hrank===b[1]):null;const mlbl=mb?`<tr class="cutlbl m"><td colspan="7">${mb[2]} main cut</td></tr>`:'';
   const lbl=!early&&rk===cutAt&&(M.qStarted?d.crank:true)&&!f&&!onlyQ?`<tr class="cutlbl" id="${M.qStarted?'cut-l':'cut-q'}"><td colspan="${M.qStarted?6:7}">${M.qStarted?(E.lock.final?'A main lock line':`A main line · about ${Math.round(E.lock.est)}`):'Qualifier cut line'}${M.qStarted?'':tieNote(C.toQ)}</td></tr>`:'';
