@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Shootout Passing Points · live</title>
+<title>Shootout Passing Points</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -11,14 +11,14 @@
 <meta property="og:image:height" content="630">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Shootout Passing Points">
-<meta name="twitter:image" content="https://shootoutpassingpoints.com/og2.png">
-<meta name="description" content="Live passing points, cut lines and what each car needs, heat by heat.">
+<meta name="twitter:image" content="https://shootoutpassingpoints.com/og3.png">
+<meta name="description" content="Passing points, cut lines and what each car needs, heat by heat.">
 <meta property="og:title" content="Shootout Passing Points">
-<meta property="og:description" content="Live passing points, cut lines and what each car needs, heat by heat.">
-<meta property="og:image" content="https://shootoutpassingpoints.com/og2.png">
+<meta property="og:description" content="Passing points, cut lines and what each car needs, heat by heat.">
+<meta property="og:image" content="https://shootoutpassingpoints.com/og3.png">
 <meta property="og:url" content="https://shootoutpassingpoints.com/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="A live points board for a week-long micro sprint race with six classes. Pick a class to see every heat, qualifier and main with what is on track now, and a live passing points list that shows who makes the qualifiers, who locks into the A main and which alphabet main everyone else goes to. Styled like a black, white and red timing sheet for a phone.">
+<meta name="claude:search" content="A points board for a week-long micro sprint race with six classes. Pick a class to see every heat, qualifier and main with what is on track now, and a running passing points list that shows who makes the qualifiers, who locks into the A main and which alphabet main everyone else goes to. Styled like a black, white and red timing sheet for a phone.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/latin-400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/latin-600.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/latin-700.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/latin-700.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/latin-800.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
@@ -105,6 +105,7 @@ html.bb .qt .qn{white-space:normal;overflow-wrap:anywhere;line-height:1.15}
 @media(max-width:350px){.run .pm .rk{display:none}.run>div:not(.prow):not(.pre){grid-template-columns:16px 34px minmax(0,1fr) 38px 74px!important;gap:5px!important}}
 #tLv i{display:none;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:2px}
 #tLv.on i{display:inline-block;animation:lvp 1.4s ease-in-out infinite}#tLv.on[aria-pressed=true] i{background:#fff}
+#tLv{white-space:nowrap}@media(max-width:374px){#tLv,#tLv~button{font-size:15px!important;padding-left:2px!important;padding-right:2px!important}#tLv{min-width:88px;letter-spacing:-.01em;padding-left:2px!important;padding-right:2px!important;flex:1.35 1 0!important}#tLv i{margin-right:3px!important;width:6px;height:6px}}
 @keyframes lvp{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){#tLv.on i{animation:none}}
 .nowtop{padding:14px 16px 10px;border-top:4px solid var(--red);display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .nowtop .eyebrow{color:#ff6b66}
@@ -142,7 +143,7 @@ nav.bar button[aria-pressed=true]{background:#fff;color:#0d0f13}
 .ev.done{background:var(--card)}
 .ev.done::after{content:"";position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--green)}
 .ev.live{background:var(--red);border-color:var(--red);color:#fff}.ev.live small{color:#ffd9d7}
-.ev.live::after{content:"LIVE";position:absolute;top:-7px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:800;letter-spacing:.08em;background:#111;color:#fff;padding:1px 5px;border-radius:4px}
+.ev.live::after{content:"NOW";position:absolute;top:-7px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:800;letter-spacing:.08em;background:#111;color:#fff;padding:1px 5px;border-radius:4px}
 .ev[aria-current=true]{outline:2px solid var(--ink);outline-offset:1px}
 .empty{color:var(--mut);padding:14px 12px;font-size:14px;margin:0}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);padding:0 12px 12px}
@@ -539,7 +540,7 @@ html.bb .run div.prow .rk{font-size:13.5px}
 <div class="wrap">
 <button type="button" class="nextup" id="nextup" hidden></button>
 <section class="card now" id="now" hidden>
- <div class="nowtop"><div><div class="eyebrow" id="nowEy">On track now</div><h2 id="nowName"></h2><p id="nowSub"></p></div><span class="nowgo">Watch live ›</span></div>
+ <div class="nowtop"><div><div class="eyebrow" id="nowEy">On track now</div><h2 id="nowName"></h2><p id="nowSub"></p></div><span class="nowgo">Watch it ›</span></div>
  <div class="run" id="nowRun"></div>
 </section>
  <section class="card lvempty" id="lvEmpty" hidden><b>Nothing on the track right now</b><small>The next race shows up here as soon as it rolls out.</small></section>
@@ -548,7 +549,7 @@ html.bb .run div.prow .rk{font-size:13.5px}
   <div class="sec card"><div class="sechd" style="padding:12px 12px 0"><h2>Heats</h2><small id="cHeat"></small></div>
    <div class="tools" style="padding-bottom:0"><label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="rfind" type="search" placeholder="Find your heat: car # or driver" aria-label="Find a car or driver in the races"></label></div>
    <div id="rHits"></div><div id="lHeat"></div>
-   <div class="legend"><span><i style="background:var(--green)"></i>Final</span><span><i style="background:var(--red)"></i>Live</span><span><i style="background:var(--line)"></i>Lineup posted</span></div></div>
+   <div class="legend"><span><i style="background:var(--green)"></i>Final</span><span><i style="background:var(--red)"></i>Right now</span><span><i style="background:var(--line)"></i>Lineup posted</span></div></div>
   <div class="detail card" id="detail" hidden>
    <div class="dhd" id="dHd"><div class="gbrand" id="dBr" hidden></div><button id="dClose" class="dclose" aria-label="Close">Close ✕</button><div class="eyebrow" id="dEy" hidden></div><h2 id="dName"></h2><p id="dSub"></p></div>
    <div class="tbl"><table><thead id="dHead"></thead><tbody id="dBody"></tbody></table></div>
@@ -583,7 +584,7 @@ html.bb .run div.prow .rk{font-size:13.5px}
 </div>
 
 <nav class="bar" aria-label="Views">
- <button id="tLv" aria-pressed="false"><i></i>Live</button>
+ <button id="tLv" aria-pressed="false"><i></i>Right Now</button>
  <button id="tPt" aria-pressed="true">Points</button>
  <button id="tRa" aria-pressed="false">Races</button>
  <button id="tCh" aria-pressed="false">Chart</button>
@@ -623,7 +624,7 @@ let noDb=false,gotDb=false;
 if(SEED){RACES=SEED.races||[];META=SEED.meta||{};live=true}
 let showTest=false,lastChange=0;
 try{showTest=localStorage.getItem('ts_test')==='1'}catch(e){}
-try{const h=location.hash.slice(1);if(h==='test'){showTest=true;try{localStorage.setItem('ts_test','1')}catch(e){}}else if(h==='live')tab='lv';else if(h==='races')tab='ra';else if(h==='chart')tab='ch';else if(h&&h!=='points'){sel=h;tab='ra'}}catch(e){}
+try{const h=location.hash.slice(1);if(h==='test'){showTest=true;try{localStorage.setItem('ts_test','1')}catch(e){}}else if(h==='rightnow'||h==='live')tab='lv';else if(h==='races')tab='ra';else if(h==='chart')tab='ch';else if(h&&h!=='points'){sel=h;tab='ra'}}catch(e){}
 try{const s=localStorage.getItem('ts_cls');if(s&&CK[s])cls=s}catch(e){}
 if(cls==='ly'&&!showTest)cls='wo';
 const myKey=()=>'ts_my_'+cls;
@@ -665,7 +666,7 @@ const nfmt=f=>f==null?'–':f===0?'out':f===1?'win':'top '+f;
 let LOCKE=null;
 function qNeed(heat,st,n,line){if(heat==null||st==null||line==null)return null;let w=0;for(let f=1;f<=n;f++){if(heat+pts(st,f)>=line-1e-9)w=f;else break}return w}
 const qnTxt=(w,n)=>w==null?'–':w===0?'short':w>=n?'any finish':w===1?'must win':'top '+w;
-function chip(s){return s==='live'?'<span class="chip live">Live</span>':s==='done'?'<span class="chip done">Final</span>':'<span class="chip up">Up next</span>'}
+function chip(s){return s==='live'?'<span class="chip live">Right now</span>':s==='done'?'<span class="chip done">Final</span>':'<span class="chip up">Up next</span>'}
 
 function renderClasses(){
  const liveCls=new Set(RACES.filter(r=>r.status==='live').map(r=>r.cls));
@@ -707,7 +708,7 @@ function renderNow(){
 
 function listHtml(arr,kind){if(!arr.length)return '<p class="empty">Not posted yet.</p>';
  return `<div class="tiles${kind==='main'?' wide':''}">`+arr.map(r=>{const lab=r.kind==='main'?esc(r.name||'Main'):(r.kind==='heat'?'H':'Q')+esc(String(r.name||'').replace(/\D+/g,'')||'');
- return `<button class="ev ${r.status==='live'?'live':r.status==='done'?'done':''}" data-id="${esc(r.id)}" aria-current="${r.id===sel}" aria-label="${esc(raceLabel(r))}, ${rnL(r).toLowerCase()}, ${r.status==='done'?'final':r.status==='live'?'live':'lineup'}"><b>${lab}</b><small>${rnL(r)}</small></button>`}).join('')+'</div>'}
+ return `<button class="ev ${r.status==='live'?'live':r.status==='done'?'done':''}" data-id="${esc(r.id)}" aria-current="${r.id===sel}" aria-label="${esc(raceLabel(r))}, ${rnL(r).toLowerCase()}, ${r.status==='done'?'final':r.status==='live'?'right now':'lineup'}"><b>${lab}</b><small>${rnL(r)}</small></button>`}).join('')+'</div>'}
 
 let rq='';
 function renderHits(M){
@@ -876,7 +877,7 @@ function renderMine(M){
  const E=cutEst(M),early=!M.qStarted&&!E.final,pf=paceFn(M,E);
  el.innerHTML=ds.map(d=>{let line,extra;
   if(M.qStarted&&d.crank&&d.qs!=='up'){line=`${fmt(d.total)} pts · #${d.crank} ${E.lock.final?'after qualifiers':'so far'}`;extra=bandTag(d)}
-  else if(d.heat!=null){line=`${fmt(d.heat)} pts · ${d.hst??'–'} to ${d.hpos??'–'} in ${d.hname}${d.hs==='live'?' · live':''}${!early&&d.hrank?' · #'+d.hrank:''}`;extra=early?paceTag(pf(d)):bandTag(d)}
+  else if(d.heat!=null){line=`${fmt(d.heat)} pts · ${d.hst??'–'} to ${d.hpos??'–'} in ${d.hname}${d.hs==='live'?' · now':''}${!early&&d.hrank?' · #'+d.hrank:''}`;extra=early?paceTag(pf(d)):bandTag(d)}
   else{const h=M.heats.find(h=>h.num===d.hnum);line=`${d.hname||'Heat'} · starts ${d.hst??'–'}`;extra=needPills(d.hst,E,(h&&h.rows||[]).length||10,d.hnum)}
   return `<div class="card mine${ds.length>1?' multi':''}" data-pin="${esc(d.driver)}"><span class="mc">${esc(d.car)}</span><span class="mi"><b>${esc(d.driver)}</b><span class="ml">${esc(line)}</span>${extra}</span><span class="mgo">Driver page ›</span><button class="mx" data-car="${esc(d.car)}" aria-label="Unpin ${esc(d.car)}">×</button></div>`}).join('');
 }
@@ -953,15 +954,15 @@ function renderPoints(M){
   const me=mine.has(d.car)?' me':'',dc=` data-car="${esc(d.car)}"`;
   if(early&&d.heat==null)return `<tr class="up${me}${f?' f':''}"${dc}><td><span class="rkp">–</span></td><td><b class="car">${esc(d.car)}</b></td><td>${dnH(d.driver)}<span class="tag">${esc(shortName(d.hname))} · starts ${d.hst??'–'}${d.hs==='live'?' · on track':''}</span></td><td class="n" colspan="2">${needPills(d.hst,E,hn.get(d.hnum)||10)}</td></tr>`;
   const tag=early?paceTag(pc):bandTag(d);
-  const hcell=`<span class="pts">${fmt(d.heat)}<small>${esc(shortName(d.hname))}</small></span><span class="sf">${d.hst??'–'}–${d.hpos??'–'}${d.hs==='live'?' · live':''}</span>`;
+  const hcell=`<span class="pts">${fmt(d.heat)}<small>${esc(shortName(d.hname))}</small></span><span class="sf">${d.hst??'–'}–${d.hpos??'–'}${d.hs==='live'?' · now':''}</span>`;
   const hq=`<span class="pts">${fmt(d.heat)}<small>${esc(shortName(d.hname))}</small></span><span class="sf">${d.hst??'–'}→${d.hpos??'–'}</span>`;
   // qualifiers: A or B under the total, or what a car still waiting needs
   const goes=d=>d.qs==='up'&&d.crank&&d.band==='Q'?`<span class="nd">${(w=>w==null?'':w===0?'B main':'for A: '+qnTxt(w,16).replace('must win','win'))(qNeed(d.heat,d.qst,16,E.lock.est))}</span>`:d.band&&d.band!=='Q'?`<span class="ab ${d.band==='A'?'a':'b'}"><i>${d.band}</i>${d.band==='A'||d.band==='B'?'':'main'}</span>`:'';
   const ilbl=!early&&!M.qStarted&&d.hrank===C.inv&&!f&&!onlyQ?`<tr class="cutlbl" id="cut-i"><td colspan="7">Invert line · top ${C.inv}${tieNote(C.inv)}</td></tr>`:'';
   const mb=!early&&!M.qStarted&&!f&&!onlyQ?C.bands.find((b,k)=>k<C.bands.length-1&&d.hrank===b[1]):null;const mlbl=mb?`<tr class="cutlbl m"><td colspan="7">${mb[2]} main cut</td></tr>`:'';
   const lbl=!early&&rk===cutAt&&(M.qStarted?d.crank:true)&&!f&&!onlyQ?`<tr class="cutlbl" id="${M.qStarted?'cut-l':'cut-q'}"><td colspan="${M.qStarted?6:7}">${M.qStarted?(E.lock.final?'A main lock line':`A main line · about ${Math.round(E.lock.est)}`):'Qualifier cut line'}${M.qStarted?'':tieNote(C.toQ)}</td></tr>`:'';
-  if(M.qStarted)return `<tr class="${cl}${me}"${dc}><td><span class="rkp">${rk??'–'}</span></td><td><b class="car">${esc(d.car)}</b></td><td class="qn">${esc(ln(d.driver))}</td><td class="n">${hq}</td><td class="n">${d.crank?`<span class="pts">${fmt(d.qual)}<small>${esc(shortName(d.qname))}</small></span>`+`<span class="sf">${d.qs==='up'?`starts ${d.qst??'–'}`:`${d.qst??'–'}→${d.qpos??'–'}`}${d.qs==='live'?'<i class="ld" title="live"></i>':''}</span>`:''}</td><td class="n pts">${d.crank?fmt(d.total):''}${goes(d)}</td></tr>`+ilbl+lbl;
-  return `<tr class="${cl}${me}"${dc}><td><span class="rkp">${rk}</span></td><td><b class="car">${esc(d.car)}</b></td><td>${dnH(d.driver)}${tag}${tbTag(d)}${tbE(d)}</td><td class="pv2">${fmt(d.heat)}</td><td class="n hx">${esc(shortName(d.hname))}<span class="sf">${d.hst??'–'}→${d.hpos??'–'}${d.hs==='live'?' · live':''}</span></td></tr>`+ilbl+lbl+mlbl;
+  if(M.qStarted)return `<tr class="${cl}${me}"${dc}><td><span class="rkp">${rk??'–'}</span></td><td><b class="car">${esc(d.car)}</b></td><td class="qn">${esc(ln(d.driver))}</td><td class="n">${hq}</td><td class="n">${d.crank?`<span class="pts">${fmt(d.qual)}<small>${esc(shortName(d.qname))}</small></span>`+`<span class="sf">${d.qs==='up'?`starts ${d.qst??'–'}`:`${d.qst??'–'}→${d.qpos??'–'}`}${d.qs==='live'?'<i class="ld" title="right now"></i>':''}</span>`:''}</td><td class="n pts">${d.crank?fmt(d.total):''}${goes(d)}</td></tr>`+ilbl+lbl;
+  return `<tr class="${cl}${me}"${dc}><td><span class="rkp">${rk}</span></td><td><b class="car">${esc(d.car)}</b></td><td>${dnH(d.driver)}${tag}${tbTag(d)}${tbE(d)}</td><td class="pv2">${fmt(d.heat)}</td><td class="n hx">${esc(shortName(d.hname))}<span class="sf">${d.hst??'–'}→${d.hpos??'–'}${d.hs==='live'?' · now':''}</span></td></tr>`+ilbl+lbl+mlbl;
  })(d)).join('')||`<tr><td colspan="${M.qStarted?6:7}" class="empty">${list.length?'No match.':'Lineups not posted yet for this class.'}</td></tr>`;
  renderDriver(q.trim().toLowerCase());
 }
@@ -980,7 +981,7 @@ let sheetHist=false;
 function closeSheet(){sel=null;document.body.classList.remove('sheet');if(sheetHist){sheetHist=false;try{history.back()}catch(e){}}else{try{history.replaceState(null,'',tab==='ra'?'#races':location.pathname+location.search)}catch(e){}}}
 addEventListener('popstate',()=>{if(document.body.classList.contains('sheet')){sheetHist=false;sel=null;document.body.classList.remove('sheet');render()}});
 function setTab(t){if(t!=='ra'&&document.body.classList.contains('sheet'))closeSheet();tab=t;document.body.dataset.tab=t;$('vRa').hidden=t!=='ra';$('vPt').hidden=t!=='pt';$('vCh').hidden=t!=='ch';$('now').style.display=t==='ch'?'none':'';$('tRa').setAttribute('aria-pressed',t==='ra');$('tPt').setAttribute('aria-pressed',t==='pt');$('tCh').setAttribute('aria-pressed',t==='ch');$('tLv').setAttribute('aria-pressed',t==='lv');renderNow();if(t==='ch')drawChart()}
-const goLive=()=>{setTab('lv');try{history.replaceState(null,'','#live')}catch(e){};scrollTo({top:Math.max(0,$('now').hidden?0:$('now').getBoundingClientRect().top+scrollY-10)})};
+const goLive=()=>{setTab('lv');try{history.replaceState(null,'','#rightnow')}catch(e){};scrollTo({top:Math.max(0,$('now').hidden?0:$('now').getBoundingClientRect().top+scrollY-10)})};
 $('tLv').onclick=goLive;$('now').onclick=()=>{if(tab!=='lv')goLive()};
 let chS=5,chF=2;function drawChart(){const N=16,o=n=>Array.from({length:N},(_,i)=>`<option${i+1===n?' selected':''}>${i+1}</option>`).join('');
  if(!$('chS').options.length){$('chS').innerHTML=o(chS);$('chF').innerHTML=o(chF);$('chS').onchange=e=>{chS=+e.target.value;drawChart()};$('chF').onchange=e=>{chF=+e.target.value;drawChart()};
@@ -1008,7 +1009,7 @@ $('mine').addEventListener('click',e=>{const b=e.target.closest('.mx');if(!b){co
 {let n=0,t0=0;document.querySelector('header .eyebrow').addEventListener('click',()=>{const now=Date.now();n=now-t0<600?n+1:1;t0=now;if(n>=5){n=0;showTest=!showTest;try{localStorage.setItem('ts_test',showTest?'1':'0')}catch(e){}if(!showTest&&cls==='ly')cls='wo';render()}})}
 let brkOff=false,LIVE=null;
 // META.brk.at: go-live time (ms). Counts down in the joke bar, then holds on "Any minute now".
-function brkLeft(){const s=Math.ceil((+(META.brk||{}).at-Date.now())/1000);if(!(s>0))return 'Any minute now';const h=Math.floor(s/3600),p=n=>String(n).padStart(2,'0');return `<i>Back live in</i> ${h?h+'h ':''}${h?p(Math.floor(s/60)%60):Math.floor(s/60)}m ${p(s%60)}s`}
+function brkLeft(){const s=Math.ceil((+(META.brk||{}).at-Date.now())/1000);if(!(s>0))return 'Any minute now';const h=Math.floor(s/3600),p=n=>String(n).padStart(2,'0');return `<i>Back in</i> ${h?h+'h ':''}${h?p(Math.floor(s/60)%60):Math.floor(s/60)}m ${p(s%60)}s`}
 setInterval(()=>{const c=$('brkC');if(c)c.innerHTML=brkLeft()},1000);
 function renderNext(){const el=$('nextup'),n=META.next;if(!el)return;const live=RACES.some(r=>r.status==='live');
  // META.brk: joke bar while live timing is down. Goes away by itself once the live feed carries a race again.
