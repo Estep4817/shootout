@@ -963,7 +963,7 @@ function render(){
 function renderStatus(M){M=M||compute(cls);
  const t=META.updated?new Date(META.updated):null;const ref=Math.max(lastChange,t&&+t||0),anyLive=RACES.some(r=>r.status==='live'),age=ref?Date.now()-ref:0;
  const stale=anyLive&&age>180000?`<span class="stale">Last update ${Math.round(age/60000)} min ago</span>`:'';
- $('status').innerHTML=live?`${stale}${anyLive&&!stale?'<span class="pulse"></span>':''}${M.heats.length?`${M.heats.filter(h=>h.status==='done').length} of ${Math.max(M.heats.length,((META.exp||{})[cls])||0)} heats final`:'Lineups not posted yet'}<small> · updated ${t?t.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'–'}${noDb&&!gotDb?' · refresh for latest':''}</small>`:'Waiting for the first heat.';
+ $('status').innerHTML=live?`${stale}${anyLive&&!stale?'<span class="pulse"></span>':''}${M.quals.length&&M.heatsDone?(()=>{const Q=M.quals,n=Q.length,lq=Q.find(x=>x.status==='live'),dn=Q.filter(x=>x.status==='done').length;return lq?`Qualifier ${lq.num} of ${n}`:`${dn} of ${n} qualifiers final`})():M.heats.length?`${M.heats.filter(h=>h.status==='done').length} of ${Math.max(M.heats.length,((META.exp||{})[cls])||0)} heats final`:'Lineups not posted yet'}<small> · updated ${t?t.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'–'}${noDb&&!gotDb?' · refresh for latest':''}</small>`:'Waiting for the first heat.';
 }
 function saveCls(){autoDone=true;try{localStorage.setItem('ts_cls',cls);localStorage.setItem('ts_cls_t',String(Date.now()))}catch(e){}}
 let sheetHist=false;
