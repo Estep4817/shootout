@@ -89,10 +89,15 @@ header::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;backgrou
 /* now on track */
 .now{margin-top:14px;overflow:hidden;border:0;background:#111318;color:#fff}
 .now[hidden]{display:none}
-body[data-tab=pt].nowc .now .run{display:none}
-body[data-tab=pt]:not(.nowc) .ptshow,body[data-tab=pt].nowc .pthide{display:none}
-body[data-tab=pt] .nowtop{padding:10px 14px 8px}
-body[data-tab=pt] .now h2{font-size:22px}
+body:not([data-tab=lv]) .now .run,body[data-tab=lv] .nowgo{display:none}
+body:not([data-tab=lv]) .now{cursor:pointer}
+body:not([data-tab=lv]) .nowtop{padding:10px 14px;align-items:center}
+.nowgo{flex:none;color:#ff6b66;font-weight:700;font-size:13px;white-space:nowrap}
+.lvempty{margin-top:14px;padding:26px 18px;text-align:center}.lvempty b{display:block;font-size:17px;margin-bottom:4px}.lvempty small{font-size:13.5px;opacity:.75}
+@media(max-width:350px){.run .pm .rk{display:none}.run>div:not(.prow):not(.pre){grid-template-columns:16px 34px minmax(0,1fr) 38px 74px!important;gap:5px!important}}
+#tLv i{display:none;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:2px}
+#tLv.on i{display:inline-block;animation:lvp 1.4s ease-in-out infinite}#tLv.on[aria-pressed=true] i{background:#fff}
+@keyframes lvp{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){#tLv.on i{animation:none}}
 .nowtop{padding:14px 16px 10px;border-top:4px solid var(--red);display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .nowtop .eyebrow{color:#ff6b66}
 .now h2{font-family:"Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:clamp(24px,6vw,32px);line-height:1.05;margin-top:2px}
@@ -348,7 +353,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{touch-action:manip
 tr.cutlbl td{text-align:center;border-top:2px dashed var(--red);border-bottom:0}tr.cutlbl.q td{background:var(--bluesoft);color:var(--blue);border-top-color:var(--blue)}tr.cutlbl.m td{background:var(--soft);color:var(--mut);border-top-color:var(--mut)}
 tr.cut td,tr.invcut td{border-bottom:1px solid var(--line)}
 .brand h1{display:flex;align-items:center;gap:9px}.brand h1::before{display:none!important}.brand h1 .logo{flex:none;border-radius:6px}
-nav.bar{grid-template-columns:1fr 1fr 1fr;width:min(420px,calc(100% - 28px))}
+nav.bar{grid-template-columns:repeat(4,1fr);width:min(460px,calc(100% - 28px))}
 .chartpick{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;padding:14px 14px 4px}.chartpick label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
 .chartpick select{font:600 16px Inter,system-ui,sans-serif;padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card,#fff);color:inherit;min-width:86px}
 .chartres{margin-left:auto;text-align:right}.chartres b{display:block;font:800 34px/1 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}.chartres small{color:var(--mut);font-size:12px}
@@ -526,10 +531,10 @@ html.bb .run div.prow .rk{font-size:13.5px}
 <div class="wrap">
 <button type="button" class="nextup" id="nextup" hidden></button>
 <section class="card now" id="now" hidden>
- <div class="nowtop"><div><div class="eyebrow">On track now</div><h2 id="nowName"></h2><p id="nowSub"></p></div></div>
+ <div class="nowtop"><div><div class="eyebrow" id="nowEy">On track now</div><h2 id="nowName"></h2><p id="nowSub"></p></div><span class="nowgo">Watch live ›</span></div>
  <div class="run" id="nowRun"></div>
- <button class="nowbtn" id="nowOpen"><span class="ptonly"><span class="pthide">Hide running order ▲</span><span class="ptshow">Show running order ▼</span></span><span class="raonly">Open full race →</span></button>
 </section>
+ <section class="card lvempty" id="lvEmpty" hidden><b>Nothing on the track right now</b><small>The next race shows up here as soon as it rolls out.</small></section>
 
  <section class="view" id="vRa" hidden>
   <div class="sec card"><div class="sechd" style="padding:12px 12px 0"><h2>Heats</h2><small id="cHeat"></small></div>
@@ -570,6 +575,7 @@ html.bb .run div.prow .rk{font-size:13.5px}
 </div>
 
 <nav class="bar" aria-label="Views">
+ <button id="tLv" aria-pressed="false"><i></i>Live</button>
  <button id="tPt" aria-pressed="true">Points</button>
  <button id="tRa" aria-pressed="false">Races</button>
  <button id="tCh" aria-pressed="false">Chart</button>
@@ -609,7 +615,7 @@ let noDb=false,gotDb=false;
 if(SEED){RACES=SEED.races||[];META=SEED.meta||{};live=true}
 let showTest=false,lastChange=0;
 try{showTest=localStorage.getItem('ts_test')==='1'}catch(e){}
-try{const h=location.hash.slice(1);if(h==='test'){showTest=true;try{localStorage.setItem('ts_test','1')}catch(e){}}else if(h==='races')tab='ra';else if(h==='chart')tab='ch';else if(h&&h!=='points'){sel=h;tab='ra'}}catch(e){}
+try{const h=location.hash.slice(1);if(h==='test'){showTest=true;try{localStorage.setItem('ts_test','1')}catch(e){}}else if(h==='live')tab='lv';else if(h==='races')tab='ra';else if(h==='chart')tab='ch';else if(h&&h!=='points'){sel=h;tab='ra'}}catch(e){}
 try{const s=localStorage.getItem('ts_cls');if(s&&CK[s])cls=s}catch(e){}
 if(cls==='ly'&&!showTest)cls='wo';
 const myKey=()=>'ts_my_'+cls;
@@ -659,15 +665,18 @@ function renderClasses(){
  $('clsSel').innerHTML=CLASSES.filter(c=>c.k!=='ly'||showTest).map(c=>`<option value="${c.k}"${c.k===cls?' selected':''}>${esc(c.name)}</option>`).join('');
 }
 
-try{if(localStorage.getItem('ts_nowc')==='1')document.body.classList.add('nowc')}catch(e){}
+let lastNow=null;
 // Track race number as posted by the track (heats run in blocks by class across the week).
 const ROFF={wo:0,snw:34,ac:87,nwo:141,jr:191,ra:210},QOFF={snw:282,jr:290,nwo:296,ra:304,wo:312,ac:320};
 function rn(r){if(!r)return null;if(r.race)return r.race;if(r.kind==='heat'&&ROFF[r.cls]!=null)return ROFF[r.cls]+r.num;if(r.kind==='qual'&&QOFF[r.cls]!=null)return QOFF[r.cls]+r.num;return null}
 function rnL(r){const n=rn(r);return n?'Race '+n:raceLabel(r)}
 function renderNow(){
- const cur=RACES.find(r=>r.id===META.cur)||RACES.find(r=>r.status==='live');
+ const on=RACES.find(r=>r.id===META.cur)||RACES.find(r=>r.status==='live');if(on)lastNow=on.id;
+ // Live tab between races: keep the last one up until the next rolls out
+ const cur=on||(tab==='lv'?RACES.find(r=>r.id===(lastNow||Object.keys((LIVE||{}).fin||{}).pop())):null);
+ $('tLv').classList.toggle('on',!!on);$('lvEmpty').hidden=tab!=='lv'||!!cur;
  if(!cur){$('now').hidden=true;return}
- $('now').hidden=false;
+ $('now').hidden=false;$('nowEy').textContent=on?'On track now':'Last race';
  const C=CK[cur.cls];const M=compute(cur.cls);const byCar=new Map(M.all.map(d=>[d.car,d]));
  const fl=cur.flag?`<span class="flag ${esc(cur.flag)}">${esc(cur.flag[0].toUpperCase()+cur.flag.slice(1))}</span>`:'';
  $('nowName').textContent=`${C?C.name:''} ${raceLabel(cur)}${rn(cur)?' - Race '+rn(cur):''}`;
@@ -683,7 +692,6 @@ function renderNow(){
   if(pointsRace&&!x.pos){const nq=need(x.start,C.toQ),ni=need(x.start,C.inv);return `<div class="prow"><span class="pos">${x.start??'–'}</span><b>${esc(x.car)}</b><span${fitS(x.driver)}>${esc(ln(x.driver))}</span><span class="rk q">${cur.kind==='heat'?nfmt(nq):''}</span><span class="rk i">${cur.kind==='heat'?nfmt(ni):''}</span></div>`}
   return pointsRace?`<div><span class="pos">${x.pos??'–'}</span><b>${esc(x.car)}</b><span${fitS(x.driver)}>${esc(ln(x.driver))}</span><span class="pm"><b class="pv">${fmt(p)}</b><span class="rk">${x.start??'–'}→${x.pos??'–'}</span></span><span>${right}</span></div>`
   :`<div><span>${x.pos??'–'}</span><b>${esc(x.car)}</b><span${fitS(x.driver)}>${esc(ln(x.driver))}</span><span>${x.start??'–'}</span><span></span></div>`}).join('');
- $('nowOpen').onclick=()=>{if(document.body.dataset.tab==='pt'){const c=document.body.classList.toggle('nowc');try{localStorage.setItem('ts_nowc',c?'1':'0')}catch(e){}return}if(cur.cls!==cls){cls=cur.cls;saveCls()}sel=cur.id;setTab('ra');render();setTimeout(()=>{const el=$('detail');if(el){const y=el.getBoundingClientRect().top+scrollY-12;scrollTo({top:y,behavior:'smooth'})}},50)};
 }
 
 function listHtml(arr,kind){if(!arr.length)return '<p class="empty">Not posted yet.</p>';
@@ -957,7 +965,9 @@ function saveCls(){autoDone=true;try{localStorage.setItem('ts_cls',cls);localSto
 let sheetHist=false;
 function closeSheet(){sel=null;document.body.classList.remove('sheet');if(sheetHist){sheetHist=false;try{history.back()}catch(e){}}else{try{history.replaceState(null,'',tab==='ra'?'#races':location.pathname+location.search)}catch(e){}}}
 addEventListener('popstate',()=>{if(document.body.classList.contains('sheet')){sheetHist=false;sel=null;document.body.classList.remove('sheet');render()}});
-function setTab(t){if(t!=='ra'&&document.body.classList.contains('sheet'))closeSheet();tab=t;document.body.dataset.tab=t;$('vRa').hidden=t!=='ra';$('vPt').hidden=t!=='pt';$('vCh').hidden=t!=='ch';$('now').style.display=t==='ch'?'none':'';$('tRa').setAttribute('aria-pressed',t==='ra');$('tPt').setAttribute('aria-pressed',t==='pt');$('tCh').setAttribute('aria-pressed',t==='ch');if(t==='ch')drawChart()}
+function setTab(t){if(t!=='ra'&&document.body.classList.contains('sheet'))closeSheet();tab=t;document.body.dataset.tab=t;$('vRa').hidden=t!=='ra';$('vPt').hidden=t!=='pt';$('vCh').hidden=t!=='ch';$('now').style.display=t==='ch'?'none':'';$('tRa').setAttribute('aria-pressed',t==='ra');$('tPt').setAttribute('aria-pressed',t==='pt');$('tCh').setAttribute('aria-pressed',t==='ch');$('tLv').setAttribute('aria-pressed',t==='lv');renderNow();if(t==='ch')drawChart()}
+const goLive=()=>{setTab('lv');try{history.replaceState(null,'','#live')}catch(e){};scrollTo({top:Math.max(0,$('now').hidden?0:$('now').getBoundingClientRect().top+scrollY-10)})};
+$('tLv').onclick=goLive;$('now').onclick=()=>{if(tab!=='lv')goLive()};
 let chS=5,chF=2;function drawChart(){const N=16,o=n=>Array.from({length:N},(_,i)=>`<option${i+1===n?' selected':''}>${i+1}</option>`).join('');
  if(!$('chS').options.length){$('chS').innerHTML=o(chS);$('chF').innerHTML=o(chF);$('chS').onchange=e=>{chS=+e.target.value;drawChart()};$('chF').onchange=e=>{chF=+e.target.value;drawChart()};
   $('chB').onclick=e=>{const td=e.target.closest('td[data-s]');if(!td)return;chS=+td.dataset.s;chF=+td.dataset.f;$('chS').value=chS;$('chF').value=chF;drawChart()}}
