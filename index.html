@@ -826,6 +826,7 @@ function cutEst(M){
  const lockFinal=qf?(M.crank[C.aLock-1]?.total??null):null;
  const lw2=doneQ.length/(doneQ.length+48);
  const lock={est:qf?lockFinal:(C.lockHist!=null&&lockLive!=null?C.lockHist*(1-lw2)+lockLive*lw2:(lockLive??C.lockHist??null)),prior:qf?null:C.lockHist??null,live:qf?null:lockLive,final:qf,w:Q.length?qd.length/Q.length:0,done:qd.length,total:Q.length};LOCKE=lock.est;
+ if(M.qStarted&&!qf)M.crank.forEach(d=>{d.band=d.qs==='up'?'Q':d.total>=lock.est?'A':'B'});
  return {lock,N,C,need,rankFor,above:v=>rem*tail(v+0.01),tieInfo:r=>{const v=at(r);if(v==null)return null;return {v,gt:cGT(v),eq:cEQ(v)}},w:T?done.length/T:0,done:done.length,total:T,final,q:one(C.toQ),i:one(C.inv),projRank,hasHist:!!hist,note:C.histNote,has,bandLine:b=>at(b)}
 }
 function renderCuts(M){
@@ -855,7 +856,7 @@ function renderMine(M){
  if(!ds.length){el.innerHTML='';return}
  const E=cutEst(M),early=!M.qStarted&&!E.final,pf=paceFn(M,E);
  el.innerHTML=ds.map(d=>{let line,extra;
-  if(M.qStarted&&d.crank){line=`${fmt(d.total)} pts · #${d.crank} after qualifiers`;extra=bandTag(d)}
+  if(M.qStarted&&d.crank&&d.qs!=='up'){line=`${fmt(d.total)} pts · #${d.crank} ${E.lock.final?'after qualifiers':'so far'}`;extra=bandTag(d)}
   else if(d.heat!=null){line=`${fmt(d.heat)} pts · ${d.hst??'–'} to ${d.hpos??'–'} in ${d.hname}${d.hs==='live'?' · live':''}${!early&&d.hrank?' · #'+d.hrank:''}`;extra=early?paceTag(pf(d)):bandTag(d)}
   else{const h=M.heats.find(h=>h.num===d.hnum);line=`${d.hname||'Heat'} · starts ${d.hst??'–'}`;extra=needPills(d.hst,E,(h&&h.rows||[]).length||10,d.hnum)}
   return `<div class="card mine${ds.length>1?' multi':''}" data-pin="${esc(d.driver)}"><span class="mc">${esc(d.car)}</span><span class="mi"><b>${esc(d.driver)}</b><span class="ml">${esc(line)}</span>${extra}</span><span class="mgo">Driver page ›</span><button class="mx" data-car="${esc(d.car)}" aria-label="Unpin ${esc(d.car)}">×</button></div>`}).join('');
@@ -908,7 +909,7 @@ function renderPoints(M){
   $('cutnote').innerHTML=early?`Heat points so far, checked against the estimated lines above. <b>Lock</b> = 3+ points clear of the line. <b>Bubble</b> = within 3 points either side. Everyone else gets a projected finishing rank and the alphabet main it lands in.<small>Projections blend past Shootouts with tonight's finished heats. Qualifier and starting spots show once every heat is final. Ties go to the earlier heat race.</small>`:`Heat passing points. Top ${C.toQ} make the qualifiers.${C.bands.map(b=>` ${b[0]}${b[1]<1e8?'–'+b[1]:'+'}: ${b[2]} mains.`).join('')}<small>Ties go to the earlier heat race. The tag shows our projected qualifier and starting spot (top ${C.inv} inverted)${M.quals.length?'':'. The track has not posted official qualifier lineups yet, so treat these as projections'}.</small>`;
   $('pHead').innerHTML=`<tr><th>Rk</th><th>Car</th><th>Driver · ${early?'projected':(M.quals.length?'goes to':'projected')}</th><th>Pts</th><th class="n">Heat</th></tr>`;
  }
- const cutAt=M.qStarted?C.aLock:C.toQ;
+ const cutAt=M.qStarted?(E.lock.final?C.aLock:M.crank.filter(d=>d.band==='A').length):C.toQ;
  // ties across a cut line: same heat points on both sides, split by the earlier heat race
  const byRank=new Map(M.all.filter(d=>d.hrank).map(d=>[d.hrank,d]));
  const tieAt=k=>{const a=byRank.get(k),b=byRank.get(k+1);return a&&b&&a.heat===b.heat?a.heat:null};
@@ -929,14 +930,14 @@ function renderPoints(M){
  $('pBody').innerHTML=rows.slice(0,800).map(d=>pre(d)+(d=>{
   const rk=M.qStarted?(d.crank??d.hrank):d.hrank;
   const pc=early?pace(d):null;
-  const cl=early?[pc&&(pc.c==='il'||pc.c==='ib')?'inv':pc&&(pc.c==='ql'||pc.c==='qb')?'q':'',f?'f':''].join(' '):[(M.qStarted?d.crank&&d.crank<=C.aLock:false)?'a':'',(!M.qStarted&&d.hrank<=C.inv)?'inv':'',(!M.qStarted&&d.hrank===C.inv&&!f&&!onlyQ)?'invcut':'',(!M.qStarted&&d.hrank<=C.toQ)?'q':'',rk===cutAt&&(M.qStarted?d.crank:true)?'cut':'',f?'f':''].join(' ');
+  const cl=early?[pc&&(pc.c==='il'||pc.c==='ib')?'inv':pc&&(pc.c==='ql'||pc.c==='qb')?'q':'',f?'f':''].join(' '):[(M.qStarted&&d.crank&&d.band==='A')?'a':'',(!M.qStarted&&d.hrank<=C.inv)?'inv':'',(!M.qStarted&&d.hrank===C.inv&&!f&&!onlyQ)?'invcut':'',(!M.qStarted&&d.hrank<=C.toQ)?'q':'',rk===cutAt&&(M.qStarted?d.crank:true)?'cut':'',f?'f':''].join(' ');
   const me=mine.has(d.car)?' me':'',dc=` data-car="${esc(d.car)}"`;
   if(early&&d.heat==null)return `<tr class="up${me}${f?' f':''}"${dc}><td><span class="rkp">–</span></td><td><b class="car">${esc(d.car)}</b></td><td>${dnH(d.driver)}<span class="tag">${esc(shortName(d.hname))} · starts ${d.hst??'–'}${d.hs==='live'?' · on track':''}</span></td><td class="n" colspan="2">${needPills(d.hst,E,hn.get(d.hnum)||10)}</td></tr>`;
   const tag=early?paceTag(pc):bandTag(d);
   const hcell=`<span class="pts">${fmt(d.heat)}<small>${esc(shortName(d.hname))}</small></span><span class="sf">${d.hst??'–'}–${d.hpos??'–'}${d.hs==='live'?' · live':''}</span>`;
   const ilbl=!early&&!M.qStarted&&d.hrank===C.inv&&!f&&!onlyQ?`<tr class="cutlbl" id="cut-i"><td colspan="7">Invert line · top ${C.inv}${tieNote(C.inv)}</td></tr>`:'';
   const mb=!early&&!M.qStarted&&!f&&!onlyQ?C.bands.find((b,k)=>k<C.bands.length-1&&d.hrank===b[1]):null;const mlbl=mb?`<tr class="cutlbl m"><td colspan="7">${mb[2]} main cut</td></tr>`:'';
-  const lbl=!early&&rk===cutAt&&(M.qStarted?d.crank:true)&&!f&&!onlyQ?`<tr class="cutlbl" id="${M.qStarted?'cut-l':'cut-q'}"><td colspan="7">${M.qStarted?'A main lock line':'Qualifier cut line'}${M.qStarted?'':tieNote(C.toQ)}</td></tr>`:'';
+  const lbl=!early&&rk===cutAt&&(M.qStarted?d.crank:true)&&!f&&!onlyQ?`<tr class="cutlbl" id="${M.qStarted?'cut-l':'cut-q'}"><td colspan="7">${M.qStarted?(E.lock.final?'A main lock line':`A main line · about ${Math.round(E.lock.est)}`):'Qualifier cut line'}${M.qStarted?'':tieNote(C.toQ)}</td></tr>`:'';
   if(M.qStarted)return `<tr class="${cl}${me}"${dc}><td><span class="rkp">${rk??'–'}</span></td><td><b class="car">${esc(d.car)}</b></td><td>${esc(ln(d.driver))}</td><td class="n">${hcell}</td><td class="n">${d.crank?`<span class="pts">${fmt(d.qual)}<small>${esc(shortName(d.qname))}</small></span>`+`<span class="sf">${d.qst??'–'}–${d.qpos??'–'}${d.qs==='live'?' · live':''}</span>`:''}</td><td class="n pts">${d.crank?fmt(d.total):''}</td><td>${tag}</td></tr>`+ilbl+lbl;
   return `<tr class="${cl}${me}"${dc}><td><span class="rkp">${rk}</span></td><td><b class="car">${esc(d.car)}</b></td><td>${dnH(d.driver)}${tag}${tbTag(d)}${tbE(d)}</td><td class="pv2">${fmt(d.heat)}</td><td class="n hx">${esc(shortName(d.hname))}<span class="sf">${d.hst??'–'}→${d.hpos??'–'}${d.hs==='live'?' · live':''}</span></td></tr>`+ilbl+lbl+mlbl;
  })(d)).join('')||`<tr><td colspan="7" class="empty">${list.length?'No match.':'Lineups not posted yet for this class.'}</td></tr>`;
