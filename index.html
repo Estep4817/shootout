@@ -933,7 +933,7 @@ function renderPoints(M){
  let list;$('pBody').parentElement.classList.toggle('qt',M.qStarted);
  if(M.qStarted){
   list=M.crank.concat(M.all.filter(d=>!d.crank&&d.hrank));
-  $('cutnote').innerHTML=`Heat + qualifier points. Top ${C.aLock} lock into Saturday's A main. ${C.aLock+1}–${C.toQ} go to the B mains.<small>${E.lock.final?'The A or B and the spot under each total is where that car starts its main.':'The A or B and the spot under each total is where we expect that car to start its main, projected until every qualifier is in.'} Ties go to the earlier qualifier. Cars that missed the qualifiers keep their heat rank and alphabet main.</small>`;
+  $('cutnote').innerHTML=`Heat + qualifier points. Top ${C.aLock} lock into Saturday's A main. ${C.aLock+1}–${C.toQ} go to the B mains.<small>${E.lock.final?'The A or B and the spot under each total is where that car starts its main.':'The A or B and the spot under each total is where we expect that car to start its main, projected until every qualifier is in.'} Ties go to the earlier qualifier.${E.lock.final?'':' Cars that missed the qualifiers keep their heat rank and alphabet main.'}</small>`;
   $('pHead').innerHTML='<tr><th>Rk</th><th>Car</th><th>Driver</th><th class="n">Heat</th><th class="n">Qual</th><th class="n">Total<small>main start</small></th></tr>';
  }else{
   list=early?M.all:M.all.filter(d=>d.hrank);
@@ -947,7 +947,7 @@ function renderPoints(M){
  const tieAt=k=>{const a=byRank.get(k),b=byRank.get(k+1);return a&&b&&a.heat===b.heat?a.heat:null};
  const tieNote=k=>{if(early||M.qStarted)return '';const v=tieAt(k);if(v==null)return '';const n=M.all.filter(d=>d.hrank>k&&d.heat===v).length;return `<small class="tn">${n} more tied at ${fmt(v)} · earlier heat gets the spot</small>`};
  const tbTag=d=>{if(early||M.qStarted||!d.hrank)return '';for(const k of [C.inv,C.toQ]){const v=tieAt(k);if(v!=null&&d.heat===v)return `<span class="tb ${d.hrank<=k?'in':'out'}">${d.hrank<=k?'in on tiebreak':'out on tiebreak'} · ${esc(shortName(d.hname))}</span>`}return ''};
- const rows=list.filter(d=>!onlyQ||(M.qStarted?d.crank:early?(pace(d)||{c:'m'}).c!=='m':d.hrank&&d.hrank<=C.toQ)).filter(d=>!f||String(d.car).toLowerCase()===f||String(d.driver).toLowerCase().includes(f)||String(d.car).toLowerCase().includes(f));
+ const rows=list.filter(d=>f||!(M.qStarted&&E.lock.final)||d.crank).filter(d=>!onlyQ||(M.qStarted?d.crank:early?(pace(d)||{c:'m'}).c!=='m':d.hrank&&d.hrank<=C.toQ)).filter(d=>!f||String(d.car).toLowerCase()===f||String(d.driver).toLowerCase().includes(f)||String(d.car).toLowerCase().includes(f));
  const fq=v=>(Math.round(v*2)/2).toString();
  const pend=[];if(early&&!f&&!onlyQ&&E.has&&rows.some(d=>d.heat!=null)){if(E.i.est!=null)pend.push({v:E.i.est,r:C.inv,c:'',t:`Expected Qual Invert cut · ~${fq(E.i.est)} pts`});if(E.q.est!=null)pend.push({v:E.q.est,r:C.toQ,c:'q',t:`Expected Qualifier cut · ~${fq(E.q.est)} pts`});
   C.bands.forEach((b,k)=>{if(k<C.bands.length-1&&b[1]<E.N){const v=E.bandLine(b[1]);if(v!=null)pend.push({v,r:b[1],c:'m',t:`Expected ${b[2]} main cut · ~${fq(v)} pts`})}})}
