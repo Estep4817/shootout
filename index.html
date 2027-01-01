@@ -126,6 +126,10 @@ html.bb .qt .qn{white-space:normal;overflow-wrap:anywhere;line-height:1.15}
 .flag{display:inline-block;padding:2px 9px;border-radius:6px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#fff;color:#111}
 .flag.green{background:var(--green);color:#fff}.flag.yellow{background:#facc15;color:#111}.flag.red{background:var(--red);color:#fff}.flag.checkered{background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/10px 10px;color:#111;text-shadow:0 0 3px #fff}
 
+/* gag: jail bars and cuffs on Right Now while META.brk.jail is up */
+body.jail #tLv{position:relative;isolation:isolate;overflow:visible;text-shadow:0 0 4px #000,0 0 4px #000,0 1px 3px #000}
+body.jail #tLv::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border:solid #aab3c0;border-width:3px 0;background:repeating-linear-gradient(90deg,transparent 0 9px,#6d7685 9px 10px,#c9d0da 10px 12px,#6d7685 12px 13px)}
+#cuffs{display:none}body.jail:not(.sheet) #cuffs{display:block;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(46px + env(safe-area-inset-bottom));width:min(460px,calc(100% - 28px));height:34px;z-index:21;pointer-events:none}#cuffs::before{content:"";position:absolute;left:17%;bottom:0;width:50px;height:32px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 40%22%3E%3Cg fill=%22none%22 stroke=%22%2310141a%22 stroke-width=%228.5%22%3E%3Ccircle cx=%2215%22 cy=%2225%22 r=%2210.5%22/%3E%3Ccircle cx=%2249%22 cy=%2225%22 r=%2210.5%22/%3E%3Cpath d=%22M22 14q10-9 20 0%22/%3E%3C/g%3E%3Cg fill=%22none%22 stroke=%22%23d5dbe4%22 stroke-width=%225%22%3E%3Ccircle cx=%2215%22 cy=%2225%22 r=%2210.5%22/%3E%3Ccircle cx=%2249%22 cy=%2225%22 r=%2210.5%22/%3E%3C/g%3E%3Cpath d=%22M22 14q10-9 20 0%22 fill=%22none%22 stroke=%22%23d5dbe4%22 stroke-width=%224%22 stroke-dasharray=%225 2.2%22/%3E%3Cg fill=%22%238b95a5%22%3E%3Crect x=%2217%22 y=%2210.5%22 width=%229%22 height=%228%22 rx=%222%22/%3E%3Crect x=%2238%22 y=%2210.5%22 width=%229%22 height=%228%22 rx=%222%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(-8deg)}
 /* bottom nav */
 nav.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;width:min(360px,calc(100% - 28px));background:rgba(17,19,24,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 nav.bar button{border:0;border-radius:999px;min-height:46px;background:transparent;color:#c9ced8;font-weight:700;font-size:14px}
@@ -585,6 +589,7 @@ html.bb .run div.prow .rk{font-size:13.5px}
  <p class="foot">Passing points: 100 for a win, 7 less per spot · +5 per spot gained · −1.5 per spot lost</p>
 </div>
 
+<div id="cuffs" aria-hidden="true"></div>
 <nav class="bar" aria-label="Views">
  <button id="tLv" aria-pressed="false"><i></i>Right Now</button>
  <button id="tPt" aria-pressed="true">Points</button>
@@ -1008,7 +1013,7 @@ function toLv(){if(!backLv)return;const b=backLv;backLv=null;setTab('lv');try{hi
 function closeSheet(){sel=null;document.body.classList.remove('sheet');if(sheetHist){sheetHist=false;try{history.back()}catch(e){}}else{try{history.replaceState(null,'',tab==='ra'?'#races':location.pathname+location.search)}catch(e){}toLv()}if(backLv)setTab('lv')}
 addEventListener('popstate',()=>{if(document.body.classList.contains('sheet')){sheetHist=false;sel=null;document.body.classList.remove('sheet');if(backLv)tab='lv';render()}toLv()});
 function setTab(t){if(t!=='ra'&&document.body.classList.contains('sheet'))closeSheet();tab=t;document.body.dataset.tab=t;$('vRa').hidden=t!=='ra';$('vPt').hidden=t!=='pt';$('vCh').hidden=t!=='ch';$('now').style.display=t==='ch'?'none':'';$('tRa').setAttribute('aria-pressed',t==='ra');$('tPt').setAttribute('aria-pressed',t==='pt');$('tCh').setAttribute('aria-pressed',t==='ch');$('tLv').setAttribute('aria-pressed',t==='lv');renderNow();if(t==='ch')drawChart()}
-const goLive=()=>{setTab('lv');try{history.replaceState(null,'','#rightnow')}catch(e){};scrollTo({top:Math.max(0,$('now').hidden?0:$('now').getBoundingClientRect().top+scrollY-10)})};
+const goLive=()=>{setTab('lv');try{history.replaceState(null,'','#rightnow')}catch(e){};const e=['nextup','upn','now'].map($).find(x=>!x.hidden);scrollTo({top:e?Math.max(0,e.getBoundingClientRect().top+scrollY-10):0})};
 $('tLv').onclick=goLive;$('now').onclick=()=>{if(tab!=='lv')goLive()};
 let chS=5,chF=2;function drawChart(){const N=16,o=n=>Array.from({length:N},(_,i)=>`<option${i+1===n?' selected':''}>${i+1}</option>`).join('');
  if(!$('chS').options.length){$('chS').innerHTML=o(chS);$('chF').innerHTML=o(chF);$('chS').onchange=e=>{chS=+e.target.value;drawChart()};$('chF').onchange=e=>{chF=+e.target.value;drawChart()};
@@ -1043,6 +1048,7 @@ function renderNext(){const el=$('nextup'),n=META.next;if(!el)return;const live=
  // brk.until: race id it waits on, so finals from before the break don't knock it down.
  const bk=META.brk||{},bu=bk.until;if(brkT!==bk.t){brkT=bk.t;brkOff=false}
  if((LIVE&&LIVE.t>(+bk.t||0)&&((LIVE.race&&(LIVE.race.lap>0||LIVE.race.flag))||(bu?(LIVE.fin||{})[bu]:Object.keys(LIVE.fin||{}).length)))||(bu&&RACES.some(r=>r.id===bu&&r.status==='done')))brkOff=true;
+ document.body.classList.toggle('jail',!!(META.brk&&META.brk.jail&&META.brk.txt&&!brkOff));
  if(META.brk&&META.brk.txt&&!brkOff){el.hidden=false;el.dataset.cls='';el.style.cursor='default';el.innerHTML=`<span class="nt"><b>${esc(META.brk.txt)}</b>${+META.brk.at?`<span class="bc" id="brkC">${brkLeft()}</span>`:''}</span>`;return}
  el.style.cursor='';
  if(!n||!n.t||Date.now()>=n.t||live){el.hidden=true;return}
